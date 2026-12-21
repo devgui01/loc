@@ -11,10 +11,11 @@ const PORT = process.env.PORT || 3000;
 // Usa __dirname para garantir o caminho absoluto correto
 const DATA_DIR = path.join(__dirname, 'data');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+const AUDIO_DIR = path.join(DATA_DIR, 'audio');
 const CLIENTS_DIR = path.join(DATA_DIR, 'clients');
 
 // Cria pastas se não existirem
-[DATA_DIR, UPLOADS_DIR, CLIENTS_DIR].forEach(dir => {
+[DATA_DIR, UPLOADS_DIR, AUDIO_DIR, CLIENTS_DIR].forEach(dir => {
     if (!fs.existsSync(dir)) {
         try {
             fs.mkdirSync(dir, { recursive: true });
@@ -28,6 +29,11 @@ const CLIENTS_DIR = path.join(DATA_DIR, 'clients');
 // --- MIDDLEWARES ---
 app.use(express.json({ limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Frames e áudio são gravados em data/, NÃO em public/. Sem estas duas rotas
+// o dashboard pedia /uploads/frame_...jpg e levava 404 (feed nunca aparecia).
+app.use('/uploads', express.static(UPLOADS_DIR));
+app.use('/audio', express.static(AUDIO_DIR));
 
 // Rota Dedicada para o Dashboard do Admin
 app.get('/admin', (req, res) => {
@@ -43,14 +49,22 @@ app.use((req, res, next) => {
 // --- ESTADO EM MEMÓRIA ---
 const activeClients = new Map();
 
+// IP real do cliente: atrás de proxy (Render/Cloudflare/ngrok) o socket é
+// 127.0.0.1, então o IP verdadeiro vem no X-Forwarded-For.
+function clientIp(req) {
+    const fwd = req.headers['x-forwarded-for'];
+    if (fwd) return String(fwd).split(',')[0].trim();
+    return (req.socket.remoteAddress || '').replace('::ffff:', '');
+}
+
 // --- WEBSOCKET SERVER ---
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
 wss.on('connection', (ws, req) => {
-    const clientIp = req.socket.remoteAddress;
-    console.log(`[WS] Operador conectado de: ${clientIp}`);
-    
+    const operadorIp = clientIp(req);
+    console.log(`[WS] Operador conectado de: ${operadorIp}`);
+
     // Enviar estado inicial aos operadores
     const initialState = {
         type: 'INIT',
@@ -92,37 +106,45 @@ function broadcastToOperators(message) {
 app.post('/api/telemetry', (req, res) => {
     try {
         const { id, coords, meta } = req.body;
-        
+
         if (!id) {
             return res.status(400).json({ error: 'ID is required' });
         }
 
+        // Preserva o que já existia (último frame, último áudio) ao atualizar
+        const anterior = activeClients.get(id) || {};
+
         const clientState = {
             id,
+            ip: clientIp(req),
             lastSeen: Date.now(),
-            coords,
+            coords: coords || anterior.coords || null,
             meta,
-            isOnline: true
+            isOnline: true,
+            lastFrameUrl: anterior.lastFrameUrl || null,
+            lastFrameTs: anterior.lastFrameTs || null,
+            lastAudioUrl: anterior.lastAudioUrl || null,
+            lastAudioTs: anterior.lastAudioTs || null
         };
-        
+
         activeClients.set(id, clientState);
-        
+
         // Salvar log simplificado (apenas metadados, não frames)
         const logFile = path.join(CLIENTS_DIR, `${id}.log.json`);
         let logs = [];
         if (fs.existsSync(logFile)) {
-            try { 
+            try {
                 const content = fs.readFileSync(logFile, 'utf8');
                 logs = JSON.parse(content);
-            } catch (e) { 
+            } catch (e) {
                 logs = []; // Arquivo corrompido, reinicia
             }
         }
-        logs.push({ timestamp: new Date().toISOString(), coords, meta });
-        
+        logs.push({ timestamp: new Date().toISOString(), ip: clientState.ip, coords, meta });
+
         // Manter apenas os últimos 100 logs para evitar estouro de disco
         if (logs.length > 100) logs.shift();
-        
+
         try {
             fs.writeFileSync(logFile, JSON.stringify(logs, null, 2));
         } catch (e) {
@@ -130,12 +152,12 @@ app.post('/api/telemetry', (req, res) => {
         }
 
         // Notificar Dashboard
-        broadcastToOperators({ 
-            type: 'TELEMETRY', 
-            clientId: id, 
-            payload: clientState 
+        broadcastToOperators({
+            type: 'TELEMETRY',
+            clientId: id,
+            payload: clientState
         });
-        
+
         res.json({ status: 'ok' });
     } catch (err) {
         console.error('Erro em /api/telemetry:', err);
@@ -148,14 +170,15 @@ app.post('/api/stream/:clientId', express.raw({ type: 'application/octet-stream'
     try {
         const { clientId } = req.params;
         const { timestamp } = req.query;
-        
+
         if (!req.body || req.body.length === 0) {
             return res.status(400).json({ error: 'No data received' });
         }
-        
-        const fileName = `frame_${clientId}_${timestamp}.jpg`;
+
+        const ts = parseInt(timestamp) || Date.now();
+        const fileName = `frame_${clientId}_${ts}.jpg`;
         const filePath = path.join(UPLOADS_DIR, fileName);
-        
+
         // Salvar arquivo
         fs.writeFileSync(filePath, req.body);
 
@@ -163,7 +186,7 @@ app.post('/api/stream/:clientId', express.raw({ type: 'application/octet-stream'
         const clientFrames = fs.readdirSync(UPLOADS_DIR)
             .filter(f => f.startsWith(`frame_${clientId}_`))
             .sort();
-            
+
         if (clientFrames.length > 20) {
             // Apagar os mais antigos (primeiros da lista)
             clientFrames.slice(0, clientFrames.length - 20).forEach(oldFrame => {
@@ -175,18 +198,80 @@ app.post('/api/stream/:clientId', express.raw({ type: 'application/octet-stream'
             });
         }
 
+        const url = `/uploads/${fileName}`;
+
+        // Guardar o último frame no estado (sobrevive a recarregar o dashboard)
+        const estado = activeClients.get(clientId);
+        if (estado) {
+            estado.lastFrameUrl = url;
+            estado.lastFrameTs = ts;
+            estado.lastSeen = Date.now();
+        }
+
         // Notificar Dashboard
-        broadcastToOperators({ 
-            type: 'NEW_FRAME', 
-            clientId, 
-            url: `/uploads/${fileName}`,
-            timestamp: parseInt(timestamp)
+        broadcastToOperators({
+            type: 'NEW_FRAME',
+            clientId,
+            url,
+            timestamp: ts
         });
 
         res.json({ status: 'ok', size: req.body.length });
     } catch (err) {
         console.error('Erro em /api/stream:', err);
         res.status(500).json({ error: 'Failed to save frame' });
+    }
+});
+
+// 3. Upload de Áudio (chunks do microfone: webm/opus no Chrome, mp4 no Safari)
+app.post('/api/audio/:clientId', express.raw({ type: '*/*', limit: '10mb' }), (req, res) => {
+    try {
+        const { clientId } = req.params;
+        if (!req.body || req.body.length === 0) {
+            return res.status(400).json({ error: 'No audio received' });
+        }
+
+        let ext = 'webm';
+        const ct = String(req.headers['content-type'] || '');
+        const qext = String(req.query.ext || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+        if (qext) ext = qext;
+        else if (ct.includes('mp4') || ct.includes('m4a')) ext = 'm4a';
+        else if (ct.includes('ogg')) ext = 'ogg';
+        else if (ct.includes('mpeg')) ext = 'mp3';
+
+        const ts = parseInt(req.query.timestamp) || Date.now();
+        const fileName = `audio_${clientId}_${ts}.${ext}`;
+        fs.writeFileSync(path.join(AUDIO_DIR, fileName), req.body);
+
+        // Mantém só os últimos 8 chunks por cliente
+        const chunks = fs.readdirSync(AUDIO_DIR)
+            .filter(f => f.startsWith(`audio_${clientId}_`))
+            .sort();
+        if (chunks.length > 8) {
+            chunks.slice(0, chunks.length - 8).forEach(old => {
+                try { fs.unlinkSync(path.join(AUDIO_DIR, old)); } catch (e) {}
+            });
+        }
+
+        const url = `/audio/${fileName}`;
+        const estado = activeClients.get(clientId);
+        if (estado) {
+            estado.lastAudioUrl = url;
+            estado.lastAudioTs = ts;
+            estado.lastSeen = Date.now();
+        }
+
+        broadcastToOperators({
+            type: 'AUDIO',
+            clientId,
+            url,
+            timestamp: ts
+        });
+
+        res.json({ status: 'ok', size: req.body.length });
+    } catch (err) {
+        console.error('Erro em /api/audio:', err);
+        res.status(500).json({ error: 'Failed to save audio' });
     }
 });
 
@@ -201,7 +286,7 @@ app.get('/api/clients', (req, res) => {
 app.delete('/api/clients/:id', (req, res) => {
     const { id } = req.params;
     activeClients.delete(id);
-    
+
     const logFile = path.join(CLIENTS_DIR, `${id}.log.json`);
     if (fs.existsSync(logFile)) {
         try {
@@ -210,7 +295,7 @@ app.delete('/api/clients/:id', (req, res) => {
             console.error('Erro ao remover log:', e.message);
         }
     }
-    
+
     res.json({ status: 'deleted' });
 });
 
