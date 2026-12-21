@@ -7,20 +7,18 @@ const { WebSocketServer, WebSocket } = require('ws');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// --- CONFIGURAÇÕES DE PASTA ---
-// No Render, o diretório atual pode mudar, mas __dirname é seguro.
-// Garantimos que as pastas existem antes de tentar gravar.
+// Configurações de Diretórios
 const DATA_DIR = path.join(__dirname, 'data');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 const CLIENTS_DIR = path.join(DATA_DIR, 'clients');
 
+// Garantir que as pastas existam
 [DATA_DIR, UPLOADS_DIR, CLIENTS_DIR].forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
     }
 });
 
-// --- MIDDLEWARES ---
 app.use(express.json({ limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -29,42 +27,27 @@ app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
-// Log de rotas para debug
-app.use((req, res, next) => {
-    console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
-    next();
-});
+// Estado em memória dos clientes ativos
+const activeClients = new Map(); 
 
-// --- ESTADO EM MEMÓRIA ---
-const activeClients = new Map();
-
-// --- WEBSOCKET SERVER ---
+// WebSocket Server
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
-wss.on('connection', (ws, req) => {
-    const clientIp = req.socket.remoteAddress;
-    console.log(`[WS] Operador conectado de: ${clientIp}`);
+wss.on('connection', (ws) => {
+    console.log('Operador conectado ao Dashboard');
     
-    // Enviar estado inicial aos operadores
-    const initialState = {
-        type: 'INIT',
-        clients: Array.from(activeClients.values())
-    };
-    ws.send(JSON.stringify(initialState));
+    // Enviar lista de clientes ativos imediatamente
+    ws.send(JSON.stringify({ type: 'INIT', clients: Array.from(activeClients.values()) }));
 
     ws.on('message', (data) => {
+        // Lógica futura para comandos (ex: "parar gravação")
         try {
             const msg = JSON.parse(data);
-            // Lógica futura para comandos do admin
-            console.log(`[WS] Comando recebido: ${msg.type}`);
+            console.log('Comando do Operador:', msg);
         } catch (e) {
-            console.error('[WS] Mensagem inválida do operador');
+            console.error('Mensagem inválida do Operador');
         }
-    });
-
-    ws.on('close', () => {
-        console.log('[WS] Operador desconectado');
     });
 });
 
@@ -84,10 +67,9 @@ function broadcastToOperators(message) {
 app.post('/api/telemetry', (req, res) => {
     const { id, coords, meta } = req.body;
     
-    if (!id) {
-        return res.status(400).json({ error: 'ID is required' });
-    }
+    if (!id) return res.status(400).json({ error: 'ID is required' });
 
+    // Atualizar estado em memória
     const clientState = {
         id,
         lastSeen: Date.now(),
@@ -98,125 +80,59 @@ app.post('/api/telemetry', (req, res) => {
     
     activeClients.set(id, clientState);
     
-    // Salvar log simplificado (apenas metadados, não frames)
+    // Salvar no disco (log) - Limitado a 100 entradas
     const logFile = path.join(CLIENTS_DIR, `${id}.log.json`);
     let logs = [];
     if (fs.existsSync(logFile)) {
         try { logs = JSON.parse(fs.readFileSync(logFile, 'utf8')); } catch (e) { logs = []; }
     }
     logs.push({ timestamp: new Date().toISOString(), coords, meta });
-    
-    // Manter apenas os últimos 100 logs para evitar estouro de disco
     if (logs.length > 100) logs.shift();
-    
-    try {
-        fs.writeFileSync(logFile, JSON.stringify(logs, null, 2));
-    } catch (e) {
-        console.error(`Erro ao salvar log para ${id}:`, e.message);
-    }
+    fs.writeFileSync(logFile, JSON.stringify(logs, null, 2));
 
     // Notificar Dashboard
-    broadcastToOperators({ 
-        type: 'TELEMETRY', 
-        clientId: id, 
-        payload: clientState 
-    });
+    broadcastToOperators({ type: 'TELEMETRY', clientId: id, payload: clientState });
     
     res.json({ status: 'ok' });
 });
 
 // 2. Upload de Frames
-// Usamos express.raw para receber o binário diretamente
 app.post('/api/stream/:clientId', express.raw({ type: 'application/octet-stream', limit: '50mb' }), (req, res) => {
     const { clientId } = req.params;
     const { timestamp } = req.query;
     
-    if (!req.body || req.body.length === 0) {
-        return res.status(400).json({ error: 'No data received' });
-    }
+    if (!req.body) return res.status(400).json({ error: 'No data' });
     
-    // Otimização: Em vez de salvar cada frame no disco (lento no Render),
-    // podemos manter o último frame em memória se quisermos latência mínima.
-    // Porém, para persistência, salvamos com um nome único.
-    
+    // Salvar frame
     const fileName = `frame_${clientId}_${timestamp}.jpg`;
     const filePath = path.join(UPLOADS_DIR, fileName);
+    fs.writeFileSync(filePath, req.body);
     
-    try {
-        fs.writeFileSync(filePath, req.body);
+    // Limpeza simples: Manter apenas os últimos 20 frames por cliente
+    const clientFrames = fs.readdirSync(UPLOADS_DIR)
+        .filter(f => f.startsWith(`frame_${clientId}_`))
+        .sort();
         
-        // Limpeza simples: Manter apenas os últimos 50 frames por cliente
-        // (Uma implementação mais robusta usaria um job agendado)
-        const clientFrames = fs.readdirSync(UPLOADS_DIR)
-            .filter(f => f.startsWith(`frame_${clientId}_`))
-            .sort();
-        
-        if (clientFrames.length > 50) {
-            // Apagar os mais antigos
-            clientFrames.slice(0, clientFrames.length - 50).forEach(oldFrame => {
-                fs.unlink(path.join(UPLOADS_DIR, oldFrame), (err) => {
-                    if (err) console.error('Erro ao apagar frame antigo:', err.message);
-                });
+    if (clientFrames.length > 20) {
+        // Apagar os mais antigos (primeiros da lista)
+        clientFrames.slice(0, clientFrames.length - 20).forEach(oldFrame => {
+            fs.unlink(path.join(UPLOADS_DIR, oldFrame), (err) => {
+                if (err) console.error('Erro ao apagar frame antigo:', err.message);
             });
-        }
-
-        // Notificar Dashboard
-        broadcastToOperators({ 
-            type: 'NEW_FRAME', 
-            clientId, 
-            url: `/uploads/${fileName}`,
-            timestamp: parseInt(timestamp)
         });
-        
-        res.json({ status: 'ok', size: req.body.length });
-    } catch (err) {
-        console.error('Erro ao salvar frame:', err);
-        res.status(500).json({ error: 'Failed to save frame' });
     }
+
+    // Notificar Dashboard que há um novo frame
+    broadcastToOperators({ 
+        type: 'NEW_FRAME', 
+        clientId, 
+        url: `/uploads/${fileName}`,
+        timestamp: parseInt(timestamp)
+    });
+
+    res.json({ status: 'ok' });
 });
 
 // --- ENDPOINTS DO OPERADOR (DASHBOARD) ---
 
 // Listar todos os clientes conhecidos
-app.get('/api/clients', (req, res) => {
-    res.json(Array.from(activeClients.values()));
-});
-
-// Limpar dados de um cliente
-app.delete('/api/clients/:id', (req, res) => {
-    const { id } = req.params;
-    activeClients.delete(id);
-    
-    // Limpar logs
-    const logFile = path.join(CLIENTS_DIR, `${id}.log.json`);
-    if (fs.existsSync(logFile)) {
-        fs.remove(logFile);
-    }
-    
-    res.json({ status: 'deleted' });
-});
-
-// --- TRATAMENTO DE ERROS GLOBAL ---
-app.use((err, req, res, next) => {
-    console.error('Erro não tratado:', err.stack || err.message);
-    res.status(500).json({ error: 'Internal Server Error', details: err.message });
-});
-
-// --- INICIALIZAÇÃO ---
-server.listen(PORT, () => {
-    console.log(`✅ C2 Server rodando na porta ${PORT}`);
-    console.log(`📂 Pasta de dados: ${DATA_DIR}`);
-    console.log(`📡 WebSocket ativo`);
-});
-
-// Prevenir crash por unhandled promise rejection
-process.on('unhandledRejection', (reason, promise) => {
-    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
-});
-
-// Prevenir crash por erro não capturado
-process.on('uncaughtException', (err) => {
-    console.error('Uncaught Exception:', err);
-    // Em produção, você pode querer encerrar o processo aqui para o PM2/Render reiniciar
-    // process.exit(1);
-});
