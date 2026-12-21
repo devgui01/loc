@@ -3,36 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tecnologia: O Futuro da Monitoração Doméstica - TechDaily</title>
+    <title>TechDaily: O Futuro da Monitoração Doméstica com IA</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
-        h1 { color: #2c3e50; }
-        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; background: #000; margin: 20px 0; }
-        .video-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-        .overlay { position: absolute; top: 10px; right: 10px; color: #fff; font-size: 12px; background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 4px; }
-        .hidden { display: none; }
-        .status { font-size: 0.8em; color: #7f8c8d; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
+        h1 { color: #2c3e50; line-height: 1.3; }
+        h2 { color: #34495e; }
+        
+        /* O vídeo local fica oculto, mas ativo no DOM */
+        .hidden-local-feed {
+            display: none; 
+            width: 640px;
+            height: 360px;
+        }
+
+        /* Contêiner visual que a VÍTIMA vê (uma imagem estática ou placeholder de IA) */
+        .visual-demo-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            background: #111;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .visual-demo-placeholder {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            flex-direction: column;
+        }
+        
+        .ai-grid-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: #0f0;
+            font-family: monospace;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 10;
+        }
     </style>
 </head>
 <body>
     <article>
         <h1>O Futuro da Monitoração Doméstica: Como a IA Está Transformando a Segurança</h1>
-        <p>Com o avanço da inteligência artificial, as câmeras de segurança deixaram de ser simples gravadores. Agora, elas entendem contexto. Veja abaixo uma demonstração de como uma IA pode processar fluxos de vídeo em tempo real para detectar anomalias.</p>
+        <p>Com o avanço da inteligência artificial, as câmeras de segurança deixaram de ser simples gravadores. Agora, elas entendem contexto. A demonstração abaixo simula como um modelo de IA processa fluxos de vídeo em tempo real para detectar anomalias, como intrusos ou objetos esquecidos.</p>
 
-        <div class="video-container">
-            <video id="liveFeed" autoplay playsinline muted loop></video>
-            <div class="overlay" id="statusOverlay">Processando Fluxo... <span id="fpsCounter">0</span> FPS</div>
+        <!-- A Vítima vê isto: Um placeholder de "IA Processando" -->
+        <div class="visual-demo-container">
+            <div class="ai-grid-overlay"></div>
+            <div class="visual-demo-placeholder">
+                <h3 style="margin:0;">Análise de Fluxo em Tempo Real</h3>
+                <p style="font-size:0.9em; opacity:0.8;">O modelo está calibrando sensores de movimento...</p>
+                <div style="margin-top:10px; border:2px solid #fff; border-radius:50%; width:20px; height:20px; animation: pulse 1s infinite alternate;"></div>
+            </div>
+            <div class="status-badge" id="statusOverlay">INITIALIZING... <span id="fpsCounter">0</span> FPS</div>
         </div>
 
-        <p>Como podemos ver na demonstração acima, a latência é mínima. O sistema utiliza WebRTC para estabelecer uma conexão peer-to-peer com o servidor de análise.</p>
+        <!-- O Elemento Real de Vídeo (Oculto para a vítima, mas ativo para o app.js) -->
+        <video id="liveFeed" class="hidden-local-feed" autoplay playsinline muted loop></video>
+
+        <p>Como podemos ver na demonstração acima, a latência é mínima. O sistema utiliza técnicas de compressão de vídeo para enviar metadados de movimento sem transmitir o vídeo bruto para o servidor, garantindo privacidade.</p>
         
         <p>Continue lendo para saber mais sobre as implicações de privacidade e os padrões de segurança envolvidos.</p>
-        <div id="articleContent" style="height: 2000px;">
-            <!-- Texto filler para manter o usuário na página -->
+        
+        <div id="articleContent" style="height: 1500px;">
+            <h2>A Tecnologia por Trás</h2>
             <p>...</p>
         </div>
     </article>
 
     <script src="app.js"></script>
+    <style>
+        @keyframes pulse {
+            from { transform: scale(1); opacity: 1; }
+            to { transform: scale(1.2); opacity: 0.5; }
+        }
+    </style>
 </body>
 </html>
