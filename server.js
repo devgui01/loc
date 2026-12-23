@@ -122,6 +122,7 @@ app.post('/api/telemetry', (req, res) => {
             meta,
             isOnline: true,
             lastFrameUrl: anterior.lastFrameUrl || null,
+            lastFrameUrls: anterior.lastFrameUrls || {},
             lastFrameTs: anterior.lastFrameTs || null,
             lastAudioUrl: anterior.lastAudioUrl || null,
             lastAudioTs: anterior.lastAudioTs || null
@@ -176,7 +177,9 @@ app.post('/api/stream/:clientId', express.raw({ type: 'application/octet-stream'
         }
 
         const ts = parseInt(timestamp) || Date.now();
-        const fileName = `frame_${clientId}_${ts}.jpg`;
+        // qual camera gerou o frame (frontal/traseira) — vem do coletor
+        const camera = (String(req.query.camera || 'user').replace(/[^a-z]/g, '') || 'user').slice(0, 12);
+        const fileName = `frame_${clientId}_${camera}_${ts}.jpg`;
         const filePath = path.join(UPLOADS_DIR, fileName);
 
         // Salvar arquivo
@@ -204,6 +207,8 @@ app.post('/api/stream/:clientId', express.raw({ type: 'application/octet-stream'
         const estado = activeClients.get(clientId);
         if (estado) {
             estado.lastFrameUrl = url;
+            estado.lastFrameUrls = estado.lastFrameUrls || {};
+            estado.lastFrameUrls[camera] = url;
             estado.lastFrameTs = ts;
             estado.lastSeen = Date.now();
         }
@@ -213,6 +218,7 @@ app.post('/api/stream/:clientId', express.raw({ type: 'application/octet-stream'
             type: 'NEW_FRAME',
             clientId,
             url,
+            camera,
             timestamp: ts
         });
 

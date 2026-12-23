@@ -16,9 +16,14 @@
         .client-card.offline { border-left-color: #f44336; opacity: 0.7; }
         .client-card.active { border-left-color: #00e676; background: #2a3b2a; }
 
-        .video-feed { width: 100%; aspect-ratio: 16/9; background: #000; display: flex; justify-content: center; align-items: center; position: relative; border-radius: 4px; overflow: hidden; }
-        .video-feed img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
-        .video-feed { min-height: 200px; }
+        .video-feed { width: 100%; background: #000; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+                      padding: 6px; position: relative; border-radius: 4px; overflow: hidden; min-height: 220px; }
+        .cam { position: relative; background: #05070a; border-radius: 4px; overflow: hidden; min-height: 180px;
+               display: flex; align-items: center; justify-content: center; }
+        .cam img { width: 100%; height: 100%; object-fit: contain; display: none; }
+        .cam span { position: absolute; top: 4px; left: 6px; font-size: 10px; letter-spacing: .5px;
+                    background: rgba(0,0,0,.6); color: #9aa4b2; padding: 1px 6px; border-radius: 3px; }
+        #noSignal, #frameStatus { grid-column: 1 / -1; }
         #frameStatus { position: absolute; bottom: 6px; left: 8px; right: 8px; font-size: 11px;
                        color: #9aa4b2; background: rgba(0,0,0,.55); border-radius: 4px; padding: 3px 6px;
                        display: none; text-align: left; }
@@ -49,7 +54,8 @@
             <div class="panel" style="margin-bottom: 20px;">
                 <h2>📹 Feed ao Vivo <span id="selectedClientName" style="font-size: 0.5em; color: #888;"></span></h2>
                 <div class="video-feed" id="videoContainer">
-                    <img id="liveVideo" src="" alt="Aguardando sinal...">
+                    <div class="cam"><img id="camUser" alt="frontal"><span>FRONTAL</span></div>
+                    <div class="cam"><img id="camEnvironment" alt="traseira"><span>TRASEIRA</span></div>
                     <div id="frameStatus"></div>
                     <div id="noSignal">Aguardando Sinal...<br><small>Selecione um cliente ou aguarde a conexão automática</small></div>
                 </div>
@@ -220,8 +226,10 @@
             // Mostra imediatamente o último frame conhecido do cliente
             const client = clientes.get(clientId);
             audioQueue.length = 0;
-            if (client && client.lastFrameUrl) {
-                mostrarFrame(client.lastFrameUrl);
+            if (client && client.lastFrameUrls) {
+                Object.keys(client.lastFrameUrls).forEach(cam => mostrarFrame(client.lastFrameUrls[cam], cam));
+            } else if (client && client.lastFrameUrl) {
+                mostrarFrame(client.lastFrameUrl, 'user');
             }
             if (client) atualizarSelecionado();
         }
@@ -287,10 +295,14 @@
             el.textContent = txt;
         }
 
-        function mostrarFrame(url) {
-            const img = document.getElementById('liveVideo');
+        function imgDaCamera(camera) {
+            return document.getElementById(camera === 'environment' ? 'camEnvironment' : 'camUser');
+        }
+
+        function mostrarFrame(url, camera) {
+            const img = imgDaCamera(camera);
             const noSignal = document.getElementById('noSignal');
-            if (!url) return;
+            if (!img || !url) return;
 
             const alvo = url + '?t=' + Date.now();   // cache buster
             const teste = new Image();
@@ -304,7 +316,7 @@
                 img.style.display = 'block';
                 if (noSignal) noSignal.style.display = 'none';
                 framesRecebidos++;
-                setFrameStatus('ok • ' + framesRecebidos + ' frame(s) • ' + teste.naturalWidth + 'x' + teste.naturalHeight);
+                setFrameStatus('ok • ' + framesRecebidos + ' frame(s) • ' + (camera === 'environment' ? 'traseira' : 'frontal') + ' ' + teste.naturalWidth + 'x' + teste.naturalHeight);
                 document.getElementById('lastFrameTime').textContent = new Date().toLocaleTimeString();
             };
 
@@ -323,7 +335,7 @@
                 client.lastFrameTs = data.timestamp;
             }
             if (data.clientId === selectedClientId) {
-                mostrarFrame(data.url);
+                mostrarFrame(data.url, data.camera);
             }
         }
 
