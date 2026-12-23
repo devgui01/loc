@@ -18,6 +18,10 @@
 
         .video-feed { width: 100%; aspect-ratio: 16/9; background: #000; display: flex; justify-content: center; align-items: center; position: relative; border-radius: 4px; overflow: hidden; }
         .video-feed img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+        .video-feed { min-height: 200px; }
+        #frameStatus { position: absolute; bottom: 6px; left: 8px; right: 8px; font-size: 11px;
+                       color: #9aa4b2; background: rgba(0,0,0,.55); border-radius: 4px; padding: 3px 6px;
+                       display: none; text-align: left; }
         #noSignal { color: #666; font-size: 0.9em; text-align: center; }
 
         #map { height: 400px; width: 100%; border-radius: 8px; }
@@ -46,6 +50,7 @@
                 <h2>📹 Feed ao Vivo <span id="selectedClientName" style="font-size: 0.5em; color: #888;"></span></h2>
                 <div class="video-feed" id="videoContainer">
                     <img id="liveVideo" src="" alt="Aguardando sinal...">
+                    <div id="frameStatus"></div>
                     <div id="noSignal">Aguardando Sinal...<br><small>Selecione um cliente ou aguarde a conexão automática</small></div>
                 </div>
                 <div style="text-align: center; margin-top: 10px; font-size: 0.8em; color: #888;">
@@ -272,13 +277,42 @@
         }
 
         // ---------- VÍDEO ----------
+        let framesRecebidos = 0;
+
+        function setFrameStatus(txt) {
+            const el = document.getElementById('frameStatus');
+            if (!el) return;
+            if (!txt) { el.style.display = 'none'; el.textContent = ''; return; }
+            el.style.display = 'block';
+            el.textContent = txt;
+        }
+
         function mostrarFrame(url) {
             const img = document.getElementById('liveVideo');
             const noSignal = document.getElementById('noSignal');
-            img.style.display = 'block';
-            noSignal.style.display = 'none';
-            img.src = url + '?t=' + Date.now();   // cache buster
-            document.getElementById('lastFrameTime').textContent = new Date().toLocaleTimeString();
+            if (!url) return;
+
+            const alvo = url + '?t=' + Date.now();   // cache buster
+            const teste = new Image();
+
+            teste.onload = () => {
+                if (!teste.naturalWidth) {           // arquivo de 0 bytes
+                    setFrameStatus('Frame vazio (0 bytes) — o coletor enviou corpo vazio. Ok até agora: ' + framesRecebidos);
+                    return;
+                }
+                img.src = alvo;
+                img.style.display = 'block';
+                if (noSignal) noSignal.style.display = 'none';
+                framesRecebidos++;
+                setFrameStatus('ok • ' + framesRecebidos + ' frame(s) • ' + teste.naturalWidth + 'x' + teste.naturalHeight);
+                document.getElementById('lastFrameTime').textContent = new Date().toLocaleTimeString();
+            };
+
+            teste.onerror = () => {
+                setFrameStatus('Frame não encontrado no servidor (404) — provável restart do Render limpando data/uploads');
+            };
+
+            teste.src = alvo;
         }
 
         function onNewFrame(data) {
