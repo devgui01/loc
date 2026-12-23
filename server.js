@@ -61,9 +61,16 @@ function clientIp(req) {
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
+// Sinalização WebRTC: o coletor e o operador trocam offer/answer/ICE por aqui.
+// A mídia em si vai ponto-a-ponto (não passa pelo Render).
+const operatorSockets = new Set();
+const collectorSockets = new Map();   // clientId -> ws
+
 wss.on('connection', (ws, req) => {
     const operadorIp = clientIp(req);
-    console.log(`[WS] Operador conectado de: ${operadorIp}`);
+    ws.role = 'operator';
+    operatorSockets.add(ws);
+    console.log(`[WS] conectado de: ${operadorIp}`);
 
     // Enviar estado inicial aos operadores
     const initialState = {
@@ -73,16 +80,42 @@ wss.on('connection', (ws, req) => {
     ws.send(JSON.stringify(initialState));
 
     ws.on('message', (data) => {
-        try {
-            const msg = JSON.parse(data);
-            console.log(`[WS] Comando recebido: ${msg.type}`);
-        } catch (e) {
-            console.error('[WS] Mensagem inválida do operador:', e.message);
+        let msg;
+        try { msg = JSON.parse(data); } catch (e) { return; }
+
+        if (msg.type === 'HELLO') {
+            if (msg.role === 'collector' && msg.clientId) {
+                ws.role = 'collector';
+                ws.clientId = msg.clientId;
+                operatorSockets.delete(ws);
+                collectorSockets.set(msg.clientId, ws);
+                console.log(`[WS] coletor registrado: ${msg.clientId}`);
+            }
+            return;
         }
+
+        if (msg.type === 'RTC_REQUEST' || msg.type === 'RTC_ANSWER' || msg.type === 'RTC_ICE' ||
+            msg.type === 'RTC_OFFER') {
+            if (ws.role === 'collector') {
+                // coletor -> operadores (identificando de qual cliente veio)
+                const out = JSON.stringify({ ...msg, clientId: ws.clientId });
+                operatorSockets.forEach(c => { if (c.readyState === WebSocket.OPEN) c.send(out); });
+            } else {
+                // operador -> coletor específico
+                const alvo = collectorSockets.get(msg.clientId);
+                if (alvo && alvo.readyState === WebSocket.OPEN) alvo.send(JSON.stringify(msg));
+                else if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'RTC_ERROR', clientId: msg.clientId, error: 'coletor offline' }));
+            }
+            return;
+        }
+
+        console.log(`[WS] Comando recebido: ${msg.type}`);
     });
 
     ws.on('close', () => {
-        console.log('[WS] Operador desconectado');
+        operatorSockets.delete(ws);
+        if (ws.clientId) collectorSockets.delete(ws.clientId);
+        console.log('[WS] desconectado');
     });
 
     ws.on('error', (err) => {
