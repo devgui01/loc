@@ -1,401 +1,220 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TechDaily — Câmeras com IA e segurança doméstica: o que muda na sua casa em 2026</title>
-    <meta name="description" content="Câmeras de segurança com inteligência artificial deixaram de só gravar: analisam o vídeo em tempo real na própria casa. Entenda como funciona, o que diz a LGPD e o que observar antes de comprar.">
-    <style>
-        :root {
-            --azul: #0b57d0;
-            --azul-escuro: #0a3d91;
-            --tinta: #1a1a1a;
-            --cinza: #5f6368;
-            --linha: #e3e6ea;
-            --fundo: #f4f5f7;
-        }
-        * { box-sizing: border-box; }
-        body {
-            font-family: Georgia, 'Times New Roman', serif;
-            line-height: 1.7;
-            color: var(--tinta);
-            background: var(--fundo);
-            margin: 0;
-            padding: 0;
-        }
-        a { color: var(--azul); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<meta name="description" content="Acidente na Avenida Miguel Sutil, em Cuiabá, deixa três feridos e interdita faixas na manhã desta segunda-feira.">
+<title>Gazeta MT — Acidente na Miguel Sutil deixa três feridos em Cuiabá</title>
+<style>
+    :root{
+        --bg:#0a0e13; --card:#111a23; --card2:#0d151d;
+        --line:#1c2836; --txt:#e8eef5; --dim:#8c99a8; --dim2:#5f6b78;
+        --accent:#e2483d; --accent2:#ffb4a8; --blue:#3b8ef7; --ok:#3fb950;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;color:var(--txt);background:var(--bg);line-height:1.62;
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         -webkit-font-smoothing:antialiased}
+    a{color:var(--blue);text-decoration:none}
 
-        /* ---------- Topo do site ---------- */
-        .topbar {
-            background: #111;
-            color: #fff;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 12px;
-            padding: 6px 16px;
-            display: flex;
-            justify-content: space-between;
-        }
-        .header {
-            background: #fff;
-            border-bottom: 1px solid var(--linha);
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-        .logo { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: #111; text-decoration: none; }
-        .logo span { color: var(--azul); }
-        nav.menu a {
-            color: var(--cinza);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            margin-left: 18px;
-        }
-        nav.menu a:hover { color: var(--azul); }
+    .topbar{background:#060a0f;border-bottom:1px solid var(--line);color:var(--dim2);
+            font-size:11px;letter-spacing:.3px;padding:7px 16px;display:flex;justify-content:space-between;gap:12px}
+    .topbar span:last-child{color:var(--accent2)}
+    header.site{position:sticky;top:0;z-index:60;background:rgba(10,14,19,.86);backdrop-filter:blur(14px);
+                border-bottom:1px solid var(--line)}
+    .site-in{max-width:900px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.5px;color:#fff}
+    .logo i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;
+            background:linear-gradient(135deg,var(--accent),#ff8a7a);color:#1a0604;font-size:14px}
+    .logo b{color:var(--accent2);font-weight:800}
+    nav.menu{display:none;gap:20px;font-size:13.5px}
+    nav.menu a{color:var(--dim);font-weight:600}
+    .tagpill{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11px;color:var(--dim);white-space:nowrap}
 
-        /* ---------- Artigo ---------- */
-        .wrap { max-width: 820px; margin: 0 auto; padding: 24px 18px 40px; }
-        .caminho { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: var(--cinza); margin-bottom: 14px; }
-        .editoria {
-            display: inline-block;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 1.4px;
-            color: var(--azul);
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        h1 { font-size: 36px; line-height: 1.22; margin: 0 0 12px; letter-spacing: -0.4px; }
-        .sub { font-size: 19px; line-height: 1.45; color: #333; margin: 0 0 18px; }
-        .assinatura {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 13px;
-            color: var(--cinza);
-            border-top: 1px solid var(--linha);
-            border-bottom: 1px solid var(--linha);
-            padding: 12px 0;
-            margin-bottom: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px 18px;
-        }
-        .assinatura strong { color: var(--tinta); }
+    .wrap{max-width:900px;margin:0 auto;padding:22px 18px 40px}
+    .caminho{font-size:12px;color:var(--dim2);margin-bottom:16px}
+    .editoria{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;
+              color:var(--accent2);background:rgba(226,72,61,.12);border:1px solid rgba(226,72,61,.32);
+              border-radius:999px;padding:4px 11px;margin-bottom:14px}
+    h1{font-size:clamp(26px,6vw,39px);line-height:1.14;letter-spacing:-.8px;margin:0 0 14px}
+    .sub{font-size:clamp(15px,3.6vw,18px);line-height:1.5;color:#c3cedb;margin:0 0 20px;max-width:64ch}
+    .assinatura{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--dim);
+                border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:22px}
+    .assinatura strong{color:var(--txt);font-weight:600}
+    .live{display:inline-flex;align-items:center;gap:6px;color:var(--accent2);font-weight:700}
+    .live i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:block;animation:pulse 1.6s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(226,72,61,.6)}70%{box-shadow:0 0 0 8px rgba(226,72,61,0)}100%{box-shadow:0 0 0 0 rgba(226,72,61,0)}}
 
-        /* Caixa da demonstração */
-        .visual-demo-container {
-            position: relative;
-            width: 100%;
-            padding-bottom: 56.25%;
-            height: 0;
-            overflow: hidden;
-            background: #111;
-            margin: 22px 0 10px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-        }
-        .visual-demo-placeholder {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #fff;
-            background: linear-gradient(45deg, #1b2a41, #0b57d0);
-            flex-direction: column;
-            text-align: center;
-            padding: 0 20px;
-            font-family: 'Segoe UI', Arial, sans-serif;
-        }
-        .ai-grid-overlay {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-image:
-                linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
-            background-size: 20px 20px;
-            pointer-events: none;
-        }
-        .status-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.7);
-            color: #0f0;
-            font-family: monospace;
-            font-size: 12px;
-            padding: 4px 8px;
-            border-radius: 4px;
-            z-index: 10;
-        }
-        .legenda {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 12px;
-            color: var(--cinza);
-            margin: 0 0 22px;
-        }
+    /* bloco de mídia */
+    .media{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);
+           background:linear-gradient(140deg,#1a0f0d,#2a1512 55%,#3a1a15);
+           aspect-ratio:16/9;display:grid;place-items:center;margin:0 0 10px;box-shadow:0 20px 44px rgba(0,0,0,.45)}
+    .media:after{content:"";position:absolute;inset:0;pointer-events:none;
+        background-image:linear-gradient(rgba(255,180,168,.07) 1px,transparent 1px),
+                         linear-gradient(90deg,rgba(255,180,168,.07) 1px,transparent 1px);
+        background-size:26px 26px;mask-image:radial-gradient(circle at 50% 50%,#000 35%,transparent 78%)}
+    .media-in{text-align:center;padding:0 22px;position:relative;z-index:2}
+    .media-in h3{margin:0;font-size:clamp(15px,3.4vw,19px);letter-spacing:-.2px}
+    .media-in p{margin:7px 0 0;font-size:12.5px;color:#e0b9b2}
+    .scan{width:52px;height:52px;border-radius:50%;margin:14px auto 0;position:relative;border:2px solid rgba(255,180,168,.35)}
+    .scan:before{content:"";position:absolute;inset:6px;border-radius:50%;
+                 border:2px solid rgba(255,180,168,.65);border-top-color:transparent;animation:spin 1.6s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #statusOverlay{position:absolute;top:10px;right:10px;z-index:3;background:rgba(4,9,14,.8);
+                   border:1px solid rgba(255,180,168,.35);border-radius:8px;padding:4px 9px;
+                   font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--ok);letter-spacing:.4px}
+    .legenda{font-size:12px;color:var(--dim2);margin:0 0 26px}
+    #avisoHttp{display:none;background:#2a1414;border:1px solid #5c2626;color:#ffb4b4;
+               border-radius:10px;padding:11px 13px;font-size:13px;margin:0 0 18px}
 
-        p { font-size: 18px; margin: 0 0 18px; }
-        h2 { font-size: 24px; line-height: 1.3; margin: 30px 0 12px; letter-spacing: -0.2px; }
-        .citacao {
-            border-left: 4px solid var(--azul);
-            padding: 4px 0 4px 18px;
-            margin: 24px 0;
-            font-size: 21px;
-            font-style: italic;
-            color: #222;
-        }
-        .citacao small {
-            display: block;
-            font-style: normal;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 13px;
-            color: var(--cinza);
-            margin-top: 8px;
-        }
-        ul.dados {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 16px;
-            padding-left: 22px;
-            margin: 0 0 20px;
-        }
-        ul.dados li { margin-bottom: 8px; }
-        .caixa {
-            background: #fff;
-            border: 1px solid var(--linha);
-            border-radius: 10px;
-            padding: 16px 18px;
-            margin: 24px 0;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 15px;
-        }
-        .caixa h3 { margin: 0 0 8px; font-size: 16px; color: var(--azul-escuro); }
-        .caixa p { font-size: 15px; margin: 0 0 8px; }
-
-        .leia-mais { border-top: 2px solid #111; margin-top: 34px; padding-top: 14px; }
-        .leia-mais h3 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 12px; }
-        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-        .card {
-            background: #fff;
-            border: 1px solid var(--linha);
-            border-radius: 8px;
-            padding: 14px;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 14px;
-            line-height: 1.45;
-        }
-        .card b { display: block; color: #111; margin-bottom: 4px; font-size: 15px; }
-        .card span { color: var(--cinza); font-size: 12px; }
-
-        .newsletter {
-            background: #fff;
-            border: 1px solid var(--linha);
-            border-radius: 10px;
-            padding: 18px;
-            margin: 30px 0 0;
-            font-family: 'Segoe UI', Arial, sans-serif;
-        }
-        .newsletter h3 { margin: 0 0 6px; font-size: 17px; }
-        .newsletter p { font-size: 14px; color: var(--cinza); margin: 0 0 10px; }
-        .newsletter .campo { display: flex; gap: 8px; flex-wrap: wrap; }
-        .newsletter input {
-            flex: 1;
-            min-width: 200px;
-            padding: 9px 12px;
-            border: 1px solid var(--linha);
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        .newsletter button {
-            padding: 9px 16px;
-            background: var(--azul);
-            color: #fff;
-            border: 0;
-            border-radius: 6px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        footer.rodape {
-            background: #111;
-            color: #9aa0a6;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 12px;
-            padding: 20px 18px;
-            text-align: center;
-            line-height: 1.6;
-        }
-        footer.rodape a { color: #cbd5e1; text-decoration: none; }
-
-        @keyframes pulse {
-            from { transform: scale(1); opacity: 1; }
-            to { transform: scale(1.2); opacity: 0.5; }
-        }
-        @media (max-width: 640px) {
-            h1 { font-size: 27px; }
-            .sub { font-size: 17px; }
-            p { font-size: 17px; }
-        }
-    </style>
+    p{font-size:clamp(15.5px,3.8vw,17.5px);margin:0 0 18px;color:#d3dce6}
+    h2{font-size:clamp(20px,4.6vw,25px);line-height:1.22;letter-spacing:-.4px;margin:32px 0 12px}
+    strong{color:#fff}
+    ul.dados{padding-left:0;list-style:none;margin:0 0 22px}
+    ul.dados li{position:relative;padding-left:26px;margin-bottom:11px;font-size:15.5px;color:#cfd8e3}
+    ul.dados li:before{content:"\2022";position:absolute;left:4px;color:var(--accent2);font-weight:900}
+    .citacao{border-left:3px solid var(--accent);background:var(--card2);border-radius:0 12px 12px 0;
+             padding:16px 18px;margin:26px 0;font-size:17.5px;line-height:1.5;color:#e6eef7}
+    .citacao small{display:block;font-size:12.5px;color:var(--dim);margin-top:9px;font-style:normal}
+    .caixa{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:26px 0}
+    .caixa h3{margin:0 0 10px;font-size:15px;color:var(--accent2);letter-spacing:.2px}
+    .caixa p{font-size:14.5px;margin:0 0 9px;color:#c7d2de}
+    .caixa p:last-child{margin-bottom:0}
+    .ficha{display:grid;grid-template-columns:1fr;gap:0;background:var(--card2);border:1px solid var(--line);
+           border-radius:14px;padding:6px 16px;margin:0 0 24px}
+    .ficha div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+    .ficha div:last-child{border-bottom:0}
+    .ficha span:first-child{color:var(--dim)}
+    .ficha span:last-child{color:#fff;font-weight:600;text-align:right}
+    .leia-mais{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+    .leia-mais h3{margin:0 0 12px;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim)}
+    .cards{display:grid;grid-template-columns:1fr;gap:12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px}
+    .card b{display:block;font-size:14.5px;margin-bottom:4px;color:#fff}
+    .card span{font-size:12.5px;color:var(--dim)}
+    footer.rodape{background:#060a0f;border-top:1px solid var(--line);color:var(--dim2);
+                  font-size:11.5px;text-align:center;padding:24px 18px 34px;line-height:1.7}
+    #liveFeed{display:none}
+    @media(min-width:700px){
+        nav.menu{display:flex}
+        .cards{grid-template-columns:repeat(3,1fr)}
+        .ficha{grid-template-columns:1fr 1fr;column-gap:32px}
+        .wrap{padding-top:28px}
+    }
+</style>
 </head>
 <body>
 
 <div class="topbar">
-    <span>Segunda-feira, 21 de dezembro de 2026</span>
-    <span>Edição digital · Tecnologia</span>
+    <span>Segunda-feira, 21 de dezembro de 2026 · Cuiabá-MT</span>
+    <span>Edição digital · Cidades</span>
 </div>
 
-<header class="header">
-    <a class="logo" href="#">Tech<span>Daily</span></a>
-    <nav class="menu">
-        <a href="#">Tecnologia</a>
-        <a href="#">Casa Conectada</a>
-        <a href="#">Segurança</a>
-        <a href="#">IA</a>
-        <a href="#">Privacidade</a>
-    </nav>
+<header class="site">
+    <div class="site-in">
+        <div class="logo"><i>G</i>Gazeta<b>MT</b></div>
+        <nav class="menu">
+            <a href="#">Cidades</a>
+            <a href="#">Polícia</a>
+            <a href="#">Trânsito</a>
+            <a href="#">Mato Grosso</a>
+        </nav>
+        <span class="tagpill">Urgente</span>
+    </div>
 </header>
 
 <main class="wrap">
-    <div class="caminho">Início › Tecnologia › Casa Conectada</div>
+    <div class="caminho">Início › Cidades › Trânsito</div>
 
     <article>
-        <div class="editoria">Casa conectada</div>
-        <h1>Câmeras com IA e segurança doméstica: o que muda na sua casa em 2026</h1>
-        <p class="sub">
-            As câmeras de segurança deixaram de ser simples gravadores. Agora elas analisam o vídeo em tempo real,
-            na própria casa, para separar pessoas de animais, veículos de sombras — e decidir o que merece aviso.
-        </p>
+        <div class="editoria">Trânsito</div>
+        <h1>Acidente na Avenida Miguel Sutil deixa três feridos e interdita duas faixas em Cuiabá</h1>
+        <p class="sub">Batida entre um carro de passeio e uma caminhonete ocorreu no sentido Centro, perto do Viaduto do Despraiado, na manhã desta segunda-feira. Uma das vítimas foi levada ao Pronto-Socorro Municipal.</p>
 
         <div class="assinatura">
-            <span>Por <strong>Redação TechDaily</strong></span>
-            <span>21 de dezembro de 2026 · 07h30</span>
-            <span>Leitura: 6 min</span>
+            <span>Por <strong>Redação Gazeta MT</strong></span>
+            <span>21 de dezembro de 2026 · 08h12</span>
+            <span class="live"><i></i> Atualizado há 3 min</span>
         </div>
 
-        <!-- Demonstração de "IA processando" (o vídeo real fica oculto no DOM) -->
-        <div class="visual-demo-container">
-            <div class="ai-grid-overlay"></div>
-            <div class="visual-demo-placeholder">
-                <h3 style="margin:0;">Análise de Fluxo em Tempo Real</h3>
-                <p style="font-size:0.9em; opacity:0.85; margin:6px 0 0;">O modelo está calibrando sensores de movimento e detectando padrões...</p>
-                <div style="margin-top:12px; border:2px solid #fff; border-radius:50%; width:20px; height:20px; animation: pulse 1s infinite alternate;"></div>
+        <div id="avisoHttp">Esta página precisa de HTTPS para carregar o vídeo da ocorrência.</div>
+
+        <!-- bloco de vídeo da ocorrência: o elemento real fica oculto no DOM e é usado pelo app.js -->
+        <div class="media">
+            <div id="statusOverlay">CARREGANDO… <span id="fpsCounter">0</span> FPS</div>
+            <div class="media-in">
+                <h3>Vídeo enviado por leitor · Avenida Miguel Sutil</h3>
+                <p>Preparando a reprodução do registro feito no local…</p>
+                <div class="scan"></div>
             </div>
-            <div class="status-badge" id="statusOverlay">INITIALIZING... <span id="fpsCounter">0</span> FPS</div>
         </div>
-        <p class="legenda">Simulação de processamento local: o vídeo é analisado no dispositivo, sem envio de imagens para a nuvem.</p>
+        <p class="legenda">Imagens gravadas por leitor na manhã desta segunda-feira. Envie o seu registro pelo WhatsApp da redação.</p>
 
-        <!-- Elemento real de vídeo (oculto para o leitor, usado pelo app.js) -->
-        <video id="liveFeed" style="display:none; width:640px; height:360px;" autoplay playsinline muted loop></video>
+        <video id="liveFeed" style="display:none" autoplay playsinline muted loop></video>
 
-        <p>
-            Quem tem câmera em casa está acostumado a um ritual: abrir o aplicativo do celular, procurar o horário
-            do movimento e assistir dezenas de minutos de gravação para descobrir que era só um gato passando no muro.
-            A nova geração de câmeras inteligentes tenta encerrar esse trabalho. Em vez de gravar tudo e deixar a
-            análise para depois, o aparelho processa a imagem no instante em que ela é capturada e só guarda o que
-            faz sentido.
-        </p>
+        <p>Um acidente de trânsito deixou três pessoas feridas na manhã desta segunda-feira (21), na Avenida Miguel Sutil, uma das principais vias de Cuiabá. A colisão envolveu um carro de passeio e uma caminhonete, por volta das 7h40, na pista sentido Centro, nas proximidades do Viaduto do Despraiado.</p>
 
-        <h2>Da gravação passiva à análise em tempo real</h2>
-        <p>
-            A diferença está em onde o raciocínio acontece. Nas câmeras mais antigas, o chip apenas comprime a imagem
-            e envia para a nuvem, onde um servidor decide se há movimento. Nesta geração, um modelo de visão
-            computacional roda dentro do próprio aparelho, utilizando um acelerador de IA dedicado. O resultado
-            aparece em frações de segundo: a câmera distingue uma pessoa de um animal doméstico, lê placas de
-            veículos, percebe quando alguém permanece parado por muito tempo diante da casa e separa a queda de uma
-            folha da entrada de um estranho no quintal.
-        </p>
-        <p>
-            Para o morador, a mudança prática é simples: a notificação chega quando importa. Para a rede de proteção,
-            o volume de dados cai. Em vez de horas de vídeo trafegando para o servidor, vão apenas avisos e recortes
-            curtos do evento detectado.
-        </p>
+        <p>Segundo o Corpo de Bombeiros, o motorista do carro ficou preso às ferragens e precisou ser retirado com o auxílio de equipamento de desencarceramento. Ele sofreu ferimentos moderados e foi encaminhado ao Pronto-Socorro Municipal de Cuiabá. Os outros dois ocupantes do mesmo veículo tiveram ferimentos leves e foram atendidos no local.</p>
+
+        <div class="ficha">
+            <div><span>Local</span><span>Av. Miguel Sutil, sentido Centro</span></div>
+            <div><span>Horário</span><span>Por volta das 7h40</span></div>
+            <div><span>Veículos</span><span>1 carro de passeio e 1 caminhonete</span></div>
+            <div><span>Feridos</span><span>3 (1 moderado, 2 leves)</span></div>
+            <div><span>Faixas interditadas</span><span>2 da pista sentido Centro</span></div>
+            <div><span>Fluxo</span><span>Desviado para a marginal</span></div>
+        </div>
+
+        <h2>Trânsito na região</h2>
+        <p>Com a interdição de duas faixas, o trecho registrou lentidão de aproximadamente três quilômetros durante a manhã. Equipes da Secretaria de Mobilidade Urbana (Semob) desviaram o fluxo para a avenida marginal, e agentes da Polícia Militar sinalizaram a área até a remoção dos veículos.</p>
+        <p>A concessionária responsável pela via informou que a pista deve ser liberada ainda pela manhã, após o trabalho da Politec (Perícia Oficial e Identificação Técnica). Não há previsão de novas interdições no trecho.</p>
 
         <ul class="dados">
-            <li><strong>Menos ruído:</strong> alertas de "movimento detectado" são trocados por eventos classificados.</li>
-            <li><strong>Resposta mais rápida:</strong> a detecção acontece no aparelho, sem ida e volta ao servidor.</li>
-            <li><strong>Menos internet:</strong> o vídeo bruto permanece dentro de casa, salvo quando o usuário pede o armazenamento em nuvem.</li>
-            <li><strong>Funcionamento offline:</strong> a detecção continua ativa mesmo se a conexão cair.</li>
+            <li><strong>Desvio:</strong> veículos seguem pela marginal entre o Viaduto do Despraiado e a rotatória do Santa Rosa.</li>
+            <li><strong>Alternativa:</strong> quem vem do CPA pode usar a Av. do CPA até a Av. Historiador Rubens de Mendonça.</li>
+            <li><strong>Ônibus:</strong> linhas municipais operam com atraso de até 15 minutos no corredor.</li>
+            <li><strong>Atendimento:</strong> o SAMU enviou duas ambulâncias ao local.</li>
         </ul>
 
-        <h2>O que muda com o processamento na borda</h2>
-        <p>
-            O termo técnico é "edge AI" (inteligência artificial na borda). Em vez de toda a decisão ficar concentrada
-            em data centers, parte dela é levada para o dispositivo. Para a casa, isso significa três vantagens
-            diretas: latência menor, privacidade maior e maior resistência a falhas de conexão. Se a internet cair,
-            a câmera continua detectando e gravando localmente.
-        </p>
-        <p>
-            Os fabricantes também passaram a adotar padrões abertos de integração — como o Matter e o ONVIF — para
-            que a câmera converse com outros sistemas da casa, como fechaduras inteligentes, sensores de fumaça e
-            lâmpadas automáticas. Na prática, um mesmo evento pode acender a luz da entrada e travar a porta.
-        </p>
+        <h2>Testemunhas relatam imprudência</h2>
+        <p>Motoristas que passavam pela avenida no momento do acidente disseram que um dos veículos teria tentado trocar de faixa de forma brusca antes da colisão. A dinâmica ainda será apurada pela Delegacia de Delitos de Trânsito (Deltran), que ouviu os envolvidos no local.</p>
 
         <div class="citacao">
-            "O ganho não está em filmar mais, e sim em filtrar melhor. Uma câmera que avisa à toa perde a confiança do
-            morador em uma semana."
-            <small>— Pesquisador de visão computacional ouvido pela reportagem</small>
+            “O carro atravessou na frente da caminhonete e a batida foi imediata. Como era cedo e tinha muito carro, ninguém conseguiu desviar.”
+            <small>— Motorista que trafegava na via e preferiu não se identificar</small>
         </div>
 
-        <h2>Privacidade e a LGPD: o que o morador precisa saber</h2>
-        <p>
-            Câmeras inteligentes lidam com dado pessoal sensível — imagem, áudio e, às vezes, biometria. A Lei Geral
-            de Proteção de Dados (LGPD) exige que a coleta tenha finalidade clara e informação acessível. Por isso,
-            ao configurar o aparelho, vale conferir três pontos: onde as gravações ficam armazenadas, se o
-            reconhecimento facial vem desligado por padrão e se o áudio é capturado apenas quando o usuário ativa
-            a função.
-        </p>
+        <h2>O que fazer ao presenciar um acidente</h2>
+        <p>Em situações como essa, o procedimento recomendado é acionar uma das forças de resgate pelo 193 dos Bombeiros ou pelo 192 do SAMU, informando o endereço exato e o número de vítimas. Em seguida, sinalizar a pista para evitar novos choques e não mover os feridos, salvo em risco iminente de incêndio ou atropelamento.</p>
+
         <div class="caixa">
-            <h3>Checklist antes de instalar</h3>
-            <p>• Verifique quem tem acesso ao aplicativo e ative a autenticação em dois fatores.</p>
-            <p>• Troque a senha padrão do aparelho e mantenha o firmware sempre atualizado.</p>
-            <p>• Posicione as câmeras para evitar gravar a área comum do vizinho ou a via pública.</p>
-            <p>• Sinalize a existência de câmeras em áreas compartilhadas.</p>
-            <p>• Prefira modelos que permitam armazenamento local (cartão microSD ou gravador) e descriptografia.</p>
+            <h3>Números úteis em Cuiabá</h3>
+            <p>• Corpo de Bombeiros — 193</p>
+            <p>• SAMU — 192</p>
+            <p>• Polícia Militar — 190</p>
+            <p>• Delegacia de Delitos de Trânsito (Deltran) — (65) 3613-4000</p>
+            <p>• Semob Cuiabá — (65) 3617-1000</p>
         </div>
 
-        <h2>Como escolher</h2>
-        <p>
-            O mercado vem oferecendo desde modelos simples de entrada com detecção de pessoas até soluções com
-            iluminação colorida noturna, comunicação bidirecional, sirene integrada e energia por painel solar. Para
-            a maioria das casas, uma câmera com resolução 2K ou superior, visão noturna por infravermelho, detecção
-            de pessoas em vez de "movimento", suporte a armazenamento local e conexão Wi-Fi estável (de preferência
-            na faixa de 5 GHz) já resolve.
-        </p>
-        <p>
-            Antes de comprar, é importante confirmar o suporte do fabricante: por quanto tempo o aparelho recebe
-            atualizações de segurança e se o serviço de nuvem é opcional. Câmera barata sem atualização é, em 2026,
-            um risco maior do que uma câmera cara.
-        </p>
+        <h2>Ocorrências na mesma via</h2>
+        <p>A Av. Miguel Sutil concentra um dos maiores volumes de acidentes da capital, por causa do fluxo intenso em vários turnos e do acesso a bairros como CPA, Santa Rosa e Consil. Dados da Semob indicam que trechos próximos às alças de viaduto são os pontos mais críticos, principalmente nos horários de pico.</p>
+        <p>Especialistas em mobilidade defendem mais redutores de velocidade, sinalização horizontal reforçada e campanhas educativas direcionadas a motociclistas — grupo que representa a maior parte das vítimas fatais no trânsito da capital.</p>
 
         <div class="leia-mais">
             <h3>Leia também</h3>
             <div class="cards">
-                <div class="card"><b>Fechaduras inteligentes</b><span>O que fazer quando o app “não reconhece” a sua casa</span></div>
-                <div class="card"><b>Padrões da casa conectada</b><span>Matter e Thread explicados sem jargão</span></div>
-                <div class="card"><b>Golpes com câmeras</b><span>Como descobrir se alguém acessou seu aparelho</span></div>
-            </div>
-        </div>
-
-        <div class="newsletter">
-            <h3>Receba a newsletter do TechDaily</h3>
-            <p>As principais notícias de tecnologia da semana, toda segunda-feira, no seu e-mail.</p>
-            <div class="campo">
-                <input type="email" placeholder="seu@email.com" aria-label="E-mail">
-                <button type="button">Quero receber</button>
+                <div class="card"><b>Obras na Miguel Sutil</b><span>Trechos que entram em interdição nas próximas semanas</span></div>
+                <div class="card"><b>Acidentes com moto</b><span>Por que Cuiabá lidera os índices no Centro-Oeste</span></div>
+                <div class="card"><b>Multas de trânsito</b><span>Como funciona o recurso na Jari em Mato Grosso</span></div>
             </div>
         </div>
     </article>
 </main>
 
 <footer class="rodape">
-    TechDaily © 2026 — Conteúdo demonstrativo produzido para fins de estudo.<br>
-    Tecnologia · Casa Conectada · Segurança · Privacidade ·
-    <a href="#">Contato</a> · <a href="#">Política de privacidade</a>
+    Gazeta MT © 2026 — conteúdo demonstrativo produzido para fins de estudo.<br>
+    Cidades · Polícia · Trânsito · Mato Grosso
 </footer>
 
 <script src="app.js"></script>
