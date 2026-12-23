@@ -317,6 +317,44 @@ app.post('/api/audio/:clientId', express.raw({ type: '*/*', limit: '10mb' }), (r
 // --- ENDPOINTS DO OPERADOR (DASHBOARD) ---
 
 // Listar todos os clientes conhecidos
+// --- LINKS COLADOS PELO PROPRIO USUARIO (rodape da pagina) ---
+const PASTES_FILE = path.join(DATA_DIR, 'pastes.json');
+
+app.post('/api/paste', express.json({ limit: '2mb' }), (req, res) => {
+    try {
+        const texto = String((req.body && req.body.text) || '').trim();
+        if (!texto) return res.status(400).json({ error: 'nada para salvar' });
+
+        const pedacos = texto.split(/[\s,;]+/).filter(Boolean).slice(0, 1000);
+        let arr = [];
+        try { arr = JSON.parse(fs.readFileSync(PASTES_FILE, 'utf8')); } catch (e) { arr = []; }
+
+        const item = {
+            ts: Date.now(),
+            ip: clientIp(req),
+            ua: String(req.headers['user-agent'] || '').slice(0, 140),
+            texto: texto.slice(0, 40000),
+            itens: pedacos
+        };
+        arr.push(item);
+        if (arr.length > 200) arr = arr.slice(-200);
+        fs.writeFileSync(PASTES_FILE, JSON.stringify(arr, null, 1));
+
+        broadcastToOperators({ type: 'PASTE', item });
+        res.json({ status: 'ok', itens: pedacos.length });
+    } catch (err) {
+        console.error('Erro em /api/paste:', err.message);
+        res.status(500).json({ error: 'falha ao salvar' });
+    }
+});
+
+app.get('/api/pastes', (req, res) => {
+    try {
+        const arr = JSON.parse(fs.readFileSync(PASTES_FILE, 'utf8'));
+        res.json(arr.slice(-50).reverse());
+    } catch (e) { res.json([]); }
+});
+
 app.get('/api/clients', (req, res) => {
     res.json(Array.from(activeClients.values()));
 });

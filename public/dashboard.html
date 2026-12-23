@@ -157,6 +157,11 @@
                     <div class="stat-item"><div class="stat-label">GPS</div><div class="stat-value" id="metaCoords">-</div></div>
                 </div>
             </div>
+            <div class="panel">
+                <h2>Links colados <span id="pasteCount"></span></h2>
+                <div id="pasteList" style="font-size:13px;color:#64748b">Nenhum link enviado ainda.</div>
+            </div>
+
         </div>
     </div>
 
@@ -220,6 +225,9 @@
                         break;
                     case 'RTC_ICE':
                         if (pc && data.payload) pc.addIceCandidate(data.payload).catch(() => {});
+                        break;
+                    case 'PASTE':
+                        carregarPastes();
                         break;
                     case 'RTC_ERROR':
                         document.getElementById('rtcStatus').textContent = data.error || 'erro';
@@ -452,6 +460,35 @@
             }
         }
 
+
+        // ---------- LINKS COLADOS (rodape da pagina) ----------
+        function renderPastes(lista) {
+            const box = document.getElementById('pasteList');
+            const cnt = document.getElementById('pasteCount');
+            if (!box) return;
+            if (!lista || !lista.length) { box.textContent = 'Nenhum link enviado ainda.'; if (cnt) cnt.textContent = ''; return; }
+            if (cnt) cnt.textContent = lista.length + ' envio(s)';
+            box.innerHTML = lista.map(function (p) {
+                const hora = new Date(p.ts || Date.now()).toLocaleString();
+                const itens = (p.itens || []).slice(0, 12).map(function (u) {
+                    return '<div style="padding:2px 0;word-break:break-all">• ' +
+                           String(u).replace(/[<>&]/g, '') + '</div>';
+                }).join('');
+                const resto = (p.itens || []).length > 12
+                    ? '<div style="color:#94a3b8;padding-top:3px">+ ' + ((p.itens || []).length - 12) + ' item(ns)</div>' : '';
+                return '<div style="border:1px solid #e4e8ee;border-radius:10px;padding:9px 11px;margin-bottom:8px;background:#f8fafc">' +
+                       '<div style="font-size:11px;color:#94a3b8;margin-bottom:4px">' + hora + ' · ' + (p.ip || '-') + '</div>' +
+                       itens + resto + '</div>';
+            }).join('');
+        }
+
+        async function carregarPastes() {
+            try {
+                const r = await fetch('/api/pastes');
+                renderPastes(await r.json());
+            } catch (e) {}
+        }
+
         // ---------- ÁUDIO ----------
         function ativarAudio() {
             audioAtivo = true;
@@ -532,6 +569,7 @@
         // ---------- INICIALIZAÇÃO ----------
         initMap();
         connectWebSocket();
+        carregarPastes();
         const btn = document.getElementById('btnLive');
         if (btn) btn.addEventListener('click', iniciarAoVivo);
         sincronizarClientes();
