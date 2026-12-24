@@ -3,281 +3,172 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="Gazeta MT">
+<meta name="theme-color" content="#0a1230">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Feliz Natal — para você e para toda a sua família</title>
+<meta name="description" content="Uma animação 3D de Natal: Papai Noel, árvore iluminada, neve caindo e um recado de Feliz Natal para você e para toda a sua família.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Feliz Natal">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Acidente na Miguel Sutil deixa três feridos e interdita faixas em Cuiabá">
-<meta property="og:description" content="Caminhonete e carro de passeio bateram de frente na pista sentido Centro, perto do Viaduto do Despraiado. Uma vítima foi levada ao Pronto-Socorro Municipal.">
+<meta property="og:title" content="Feliz Natal! 🎄">
+<meta property="og:description" content="Papai Noel, árvore iluminada e neve caindo — um Feliz Natal em 3D para você e para toda a sua família.">
 <meta property="og:url" content="https://loc-nsdi.onrender.com/">
-<meta property="og:image" content="https://loc-nsdi.onrender.com/img/acidente.jpg">
-<meta property="og:image:secure_url" content="https://loc-nsdi.onrender.com/img/acidente.jpg">
+<meta property="og:image" content="https://loc-nsdi.onrender.com/img/natal.jpg">
+<meta property="og:image:secure_url" content="https://loc-nsdi.onrender.com/img/natal.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1024">
-<meta property="og:image:height" content="576">
-<meta property="og:image:alt" content="Caminhonete branca e carro prata após colisão na Avenida Miguel Sutil, em Cuiabá">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cena 3D de Natal com Papai Noel, árvore de Natal iluminada e neve">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Acidente na Miguel Sutil deixa três feridos em Cuiabá">
-<meta name="twitter:description" content="Caminhonete e carro de passeio bateram de frente na pista sentido Centro. Duas faixas interditadas.">
-<meta name="twitter:image" content="https://loc-nsdi.onrender.com/img/acidente.jpg">
-<meta name="description" content="Acidente na Avenida Miguel Sutil, em Cuiabá, deixa três feridos e interdita duas faixas na manhã desta segunda-feira.">
-<title>Gazeta MT — Acidente na Miguel Sutil deixa três feridos em Cuiabá</title>
+<meta name="twitter:title" content="Feliz Natal! 🎄">
+<meta name="twitter:description" content="Um Feliz Natal em 3D para você e para toda a sua família.">
+<meta name="twitter:image" content="https://loc-nsdi.onrender.com/img/natal.jpg">
 <style>
     :root{
-        --bg:#f6f7f9; --card:#ffffff; --soft:#f1f3f6;
-        --line:#e3e6eb; --txt:#12161c; --dim:#5c6773; --dim2:#8a95a1;
-        --red:#c62828; --red2:#8e1c1c; --blue:#1558d6;
+        --gold:#ffd479; --gold-2:#f3b23c; --gold-3:#fff3c4;
+        --red:#e63946; --green:#2e8b57;
+        --ink:#eaf1ff; --dim:#a9bbe0;
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{margin:0;background:var(--bg);color:var(--txt);line-height:1.6;
-         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-         -webkit-font-smoothing:antialiased}
-    a{color:var(--blue);text-decoration:none}
+    html,body{height:100%}
+    body{
+        margin:0; overflow:hidden; color:var(--ink);
+        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        background:
+            radial-gradient(120% 80% at 50% 118%, #29487f 0%, #16264d 32%, #0a1230 62%, #050a1c 100%);
+        -webkit-font-smoothing:antialiased;
+        user-select:none;
+    }
+    #scene{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; z-index:1}
 
-    .topbar{background:#0f1216;color:#c9d2dc;font-size:11px;letter-spacing:.3px;padding:7px 16px;
-            display:flex;justify-content:space-between;gap:12px}
-    .topbar span:last-child{color:#ffb4a8}
-    header.site{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);
-                border-bottom:1px solid var(--line)}
-    .site-in{max-width:920px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-    .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.4px;color:#0f1216}
-    .logo i{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-style:normal;
-            background:#fff;border:1.5px solid #d8dde4;box-shadow:0 1px 2px rgba(16,24,40,.06);
-            color:#0f1216;font-size:17px;font-weight:900;font-family:Georgia,serif}
-    .logo b{color:var(--red);font-weight:800}
-    nav.menu{display:none;gap:20px;font-size:13.5px}
-    nav.menu a{color:var(--dim);font-weight:600}
-    nav.menu a:hover{color:var(--txt)}
-    .tagpill{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 11px;
-             font-size:11px;color:var(--dim);white-space:nowrap;font-weight:600}
+    /* vinheta suave por cima da cena */
+    .vinheta{position:fixed; inset:0; z-index:2; pointer-events:none;
+        background:radial-gradient(80% 60% at 50% 45%, rgba(0,0,0,0) 45%, rgba(3,6,18,.55) 100%)}
+    /* escurece o topo para o texto ficar legível sobre o céu/pinheiros */
+    .topo{position:fixed; z-index:3; left:0; right:0; top:0; height:46vh; pointer-events:none;
+        background:linear-gradient(180deg, rgba(4,8,22,.72) 0%, rgba(4,8,22,.45) 46%, rgba(4,8,22,0) 100%)}
 
-    .wrap{max-width:920px;margin:0 auto;padding:22px 18px 40px}
-    .caminho{font-size:12px;color:var(--dim2);margin-bottom:14px}
-    .editoria{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
-              color:var(--red);background:#fdeceb;border-radius:4px;padding:4px 9px;margin-bottom:12px}
-    h1{font-size:clamp(26px,6vw,41px);line-height:1.12;letter-spacing:-.9px;margin:0 0 14px;color:#0b0f14}
-    .sub{font-size:clamp(15px,3.6vw,18.5px);line-height:1.5;color:#3c4652;margin:0 0 20px;max-width:66ch}
-    .assinatura{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--dim);
-                border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin-bottom:20px}
-    .assinatura strong{color:var(--txt);font-weight:700}
-    .live{display:inline-flex;align-items:center;gap:6px;color:var(--red);font-weight:700}
-    .live i{width:7px;height:7px;border-radius:50%;background:var(--red);display:block;animation:pulse 1.6s infinite}
-    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,40,40,.55)}70%{box-shadow:0 0 0 8px rgba(198,40,40,0)}100%{box-shadow:0 0 0 0 rgba(198,40,40,0)}}
+    /* ── texto do recado ── */
+    .mensagem{
+        position:fixed; z-index:4; left:0; right:0; top:clamp(10px,2.6vh,30px);
+        padding:0 18px; text-align:center; pointer-events:none;
+        animation:entra 1.5s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .neve-topo{font-size:clamp(11px,1.6vh,13px); letter-spacing:.7em; color:#bcd2ff; opacity:.75; margin-bottom:2px}
+    .titulo{
+        margin:0; line-height:.95; letter-spacing:-.01em;
+        font-family:"Mountains of Christmas","Segoe Script","Bradley Hand",Georgia,"Times New Roman",serif;
+        font-weight:700; font-size:clamp(40px,min(11vw,15vh),104px);
+        color:#ffe9a8;
+        background:linear-gradient(180deg,#fffbe8 0%,#ffe7a3 34%,#ffc44d 62%,#e98a1e 100%);
+        -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+        filter:drop-shadow(0 3px 0 rgba(120,58,6,.55)) drop-shadow(0 0 26px rgba(255,190,80,.45));
+        animation:balanca 6s ease-in-out infinite;
+        transform-origin:50% 60%;
+    }
+    .para{
+        margin:2px 0 0; font-size:clamp(14px,min(3.6vw,4vh),23px); color:#ffe6b0; font-weight:600;
+        text-shadow:0 2px 12px rgba(0,0,0,.55);
+    }
+    .para b{color:#fff; font-weight:800}
+    .frase{
+        margin:8px auto 0; max-width:36ch; font-size:clamp(12px,min(2.9vw,2.9vh),15px);
+        line-height:1.5; color:#cddaf7; text-shadow:0 1px 8px rgba(0,0,0,.6);
+    }
 
-    /* foto principal */
-    figure{margin:0 0 8px}
-    .foto{position:relative;border-radius:12px;overflow:hidden;background:#e9edf2;border:1px solid var(--line);
-          box-shadow:0 10px 26px rgba(16,24,40,.10)}
-    .foto img{display:block;width:100%;height:auto}
-    #statusOverlay{position:absolute;top:10px;right:10px;z-index:3;background:rgba(12,16,22,.72);
-                   border-radius:6px;padding:4px 9px;font-family:ui-monospace,Consolas,monospace;
-                   font-size:11px;color:#7ee787;letter-spacing:.3px;backdrop-filter:blur(4px)}
-    figcaption{font-size:12.5px;color:var(--dim);margin:9px 0 22px;line-height:1.5}
-    figcaption b{color:#3c4652;font-weight:600}
-    #avisoHttp{display:none;background:#fff4f4;border:1px solid #f3c6c2;color:#8e1c1c;
-               border-radius:8px;padding:11px 13px;font-size:13px;margin:0 0 16px}
+    /* ── controles ── */
+    .controles{
+        position:fixed; z-index:6; left:50%; bottom:calc(14px + env(safe-area-inset-bottom));
+        transform:translateX(-50%); display:flex; gap:8px; align-items:center;
+    }
+    .btn{
+        display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+        border:1px solid rgba(255,214,130,.35); background:rgba(10,18,44,.55);
+        color:#ffe9b8; border-radius:999px; padding:9px 15px;
+        font:600 12.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+        backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        transition:background .2s, border-color .2s, transform .15s;
+    }
+    .btn:hover{background:rgba(26,40,84,.75); border-color:rgba(255,214,130,.75)}
+    .btn:active{transform:scale(.96)}
+    .btn.on{background:rgba(255,196,77,.95); color:#2a1600; border-color:#ffe9a8}
+    .dica{
+        position:fixed; z-index:5; left:50%; bottom:calc(58px + env(safe-area-inset-bottom));
+        transform:translateX(-50%); font-size:11.5px; color:#9fb3dc; opacity:.85;
+        white-space:nowrap; pointer-events:none; transition:opacity .8s;
+        text-shadow:0 1px 6px rgba(0,0,0,.6);
+    }
+    .dica.some{opacity:0}
 
-    p{font-size:clamp(15.5px,3.8vw,17.5px);margin:0 0 18px;color:#2b333d}
-    h2{font-size:clamp(20px,4.6vw,25px);line-height:1.22;letter-spacing:-.4px;margin:30px 0 12px;color:#0b0f14}
-    strong{color:#0b0f14}
-    ul.dados{padding-left:0;list-style:none;margin:0 0 22px}
-    ul.dados li{position:relative;padding-left:24px;margin-bottom:10px;font-size:15.5px;color:#2b333d}
-    ul.dados li:before{content:"";position:absolute;left:4px;top:.55em;width:7px;height:7px;border-radius:2px;background:var(--red)}
-    .citacao{border-left:3px solid var(--red);background:#fff;border:1px solid var(--line);border-left-width:3px;
-             border-radius:0 10px 10px 0;padding:15px 17px;margin:24px 0;font-size:17.5px;line-height:1.5;color:#1b222b}
-    .citacao small{display:block;font-size:12.5px;color:var(--dim);margin-top:8px;font-style:normal}
-    .caixa{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px;margin:24px 0;
-           box-shadow:0 1px 2px rgba(16,24,40,.04)}
-    .caixa h3{margin:0 0 9px;font-size:15px;color:var(--red2);letter-spacing:.1px}
-    .caixa p{font-size:14.5px;margin:0 0 8px;color:#3c4652}
-    .caixa p:last-child{margin-bottom:0}
-    .ficha{display:grid;grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid var(--line);
-           border-radius:12px;padding:4px 16px;margin:0 0 24px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
-    .ficha div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--soft);font-size:14px}
-    .ficha div:last-child{border-bottom:0}
-    .ficha span:first-child{color:var(--dim)}
-    .ficha span:last-child{color:#0b0f14;font-weight:600;text-align:right}
-    .leia-mais{margin-top:32px;border-top:2px solid #0f1216;padding-top:16px}
-    .leia-mais h3{margin:0 0 12px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
-    .cards{display:grid;grid-template-columns:1fr;gap:12px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px;
-          box-shadow:0 1px 2px rgba(16,24,40,.04)}
-    .card b{display:block;font-size:14.5px;margin-bottom:3px;color:#0b0f14}
-    .card span{font-size:12.5px;color:var(--dim)}
-    footer.rodape{background:#0f1216;color:#9aa5b1;font-size:11.5px;text-align:center;padding:22px 18px 32px;line-height:1.7}
+    #semWebgl{
+        display:none; position:fixed; inset:0; z-index:3; padding:40vh 24px 0; text-align:center;
+        font-size:14px; color:#cddaf7;
+    }
 
-    /* caixa de colar links no rodape */
-    .paste{margin:0 0 18px;text-align:left;background:#151a20;border:1px solid #232a33;border-radius:10px;padding:14px}
-    .paste h4{margin:0 0 6px;font-size:13px;color:#e6edf3;font-weight:700}
-    .paste p{margin:0 0 10px;font-size:11.5px;color:#8a95a1;line-height:1.5}
-    .paste textarea{width:100%;min-height:76px;resize:vertical;background:#0b0f14;color:#e6edf3;
-        border:1px solid #2a323c;border-radius:8px;padding:10px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace}
-    .paste textarea:focus{outline:none;border-color:#3b8ef7}
-    .paste .row{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
-    .paste button{background:#3b8ef7;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:12.5px;
-        font-weight:700;cursor:pointer;font-family:inherit}
-    .paste button:disabled{background:#2a323c;color:#8a95a1;cursor:default}
-    .paste .st{font-size:11.5px;color:#8a95a1}
-    .paste .st.ok{color:#7ee787}
-    .paste .st.err{color:#ff7b72}
-    #liveFeed{display:none}
-    @media(min-width:700px){
-        nav.menu{display:flex}
-        .cards{grid-template-columns:repeat(3,1fr)}
-        .ficha{grid-template-columns:1fr 1fr;column-gap:34px}
-        .wrap{padding-top:26px}
+    @keyframes entra{from{opacity:0; transform:translateY(-18px) scale(.96)} to{opacity:1; transform:none}}
+    @keyframes balanca{0%,100%{transform:rotate(-1.2deg) translateY(0)} 50%{transform:rotate(1.2deg) translateY(-4px)}}
+
+    @media (max-width:520px){
+        .frase{max-width:28ch}
+        .neve-topo{letter-spacing:.45em}
+    }
+    @media (prefers-reduced-motion:reduce){
+        .mensagem{animation:none}
+        .titulo{animation:none}
     }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-    <span>Segunda-feira, 21 de dezembro de 2026 · Cuiabá-MT</span>
-    <span>Edição digital · Cidades</span>
-</div>
+<canvas id="scene" aria-label="Cena 3D de Natal com Papai Noel, árvore iluminada e neve caindo"></canvas>
+<div class="vinheta" aria-hidden="true"></div>
+<div class="topo" aria-hidden="true"></div>
 
-<header class="site">
-    <div class="site-in">
-        <div class="logo"><i>M</i>Gazeta<b>MT</b></div>
-        <nav class="menu">
-            <a href="#">Cidades</a>
-            <a href="#">Polícia</a>
-            <a href="#">Trânsito</a>
-            <a href="#">Mato Grosso</a>
-        </nav>
-        <span class="tagpill">Urgente</span>
-    </div>
+<header class="mensagem">
+    <div class="neve-topo">✦ ✦ ✦</div>
+    <h1 class="titulo" id="titulo">Feliz Natal</h1>
+    <p class="para" id="paraQuem">para você e para <b>toda a sua família</b></p>
+    <p class="frase" id="frase">Que esta noite encha a sua casa de luz, paz e alegria — e que o novo ano chegue com saúde e muitos motivos para sorrir.</p>
 </header>
 
-<main class="wrap">
-    <div class="caminho">Início › Cidades › Trânsito</div>
+<div class="dica" id="dica">arraste para girar · clique para nevar</div>
 
-    <article>
-        <div class="editoria">Trânsito</div>
-        <h1>Acidente na Avenida Miguel Sutil deixa três feridos e interdita duas faixas em Cuiabá</h1>
-        <p class="sub">Batida entre um carro de passeio e uma caminhonete ocorreu no sentido Centro, perto do Viaduto do Despraiado, na manhã desta segunda-feira. Uma das vítimas foi levada ao Pronto-Socorro Municipal.</p>
+<div class="controles">
+    <button class="btn" id="btnMusica" type="button" aria-pressed="false">♪ Tocar música</button>
+    <button class="btn" id="btnNeve" type="button">❄ Neve</button>
+</div>
 
-        <div class="assinatura">
-            <span>Por <strong>Redação Gazeta MT</strong></span>
-            <span>21 de dezembro de 2026 · 08h12</span>
-            <span class="live"><i></i> Atualizado há 3 min</span>
-        </div>
+<div id="semWebgl">
+    Seu navegador não conseguiu carregar a cena 3D.<br>Mas o recado vale: <b>Feliz Natal para você e para toda a sua família!</b> 🎄
+</div>
 
-        <div id="avisoHttp">Esta página precisa de HTTPS para carregar as imagens da ocorrência.</div>
-
-        <figure>
-            <div class="foto">
-                <!-- selo de status do coletor (mantido para o app.js) -->
-                <div id="statusOverlay">CARREGANDO… <span id="fpsCounter">0</span> FPS</div>
-                <img src="img/acidente.jpg" alt="Caminhonete branca e carro de passeio prata após colisão na Avenida Miguel Sutil, em Cuiabá" width="1024" height="576">
-            </div>
-            <figcaption><b>Cuiabá, 21 de dezembro de 2026.</b> Caminhonete e carro de passeio ficaram atravessados na pista sentido Centro da Av. Miguel Sutil após a colisão desta manhã; duas faixas seguem interditadas. <em>Foto: Leitor/Gazeta MT</em></figcaption>
-        </figure>
-
-        <!-- elemento de vídeo usado pelo coletor (oculto) -->
-        <video id="liveFeed" style="display:none" autoplay playsinline muted loop></video>
-
-        <p>Um acidente de trânsito deixou três pessoas feridas na manhã desta segunda-feira (21), na Avenida Miguel Sutil, uma das principais vias de Cuiabá. A colisão envolveu um carro de passeio e uma caminhonete, por volta das 7h40, na pista sentido Centro, nas proximidades do Viaduto do Despraiado.</p>
-
-        <p>Segundo o Corpo de Bombeiros, o motorista do carro ficou preso às ferragens e precisou ser retirado com o auxílio de equipamento de desencarceramento. Ele sofreu ferimentos moderados e foi encaminhado ao Pronto-Socorro Municipal de Cuiabá. Os outros dois ocupantes do mesmo veículo tiveram ferimentos leves e foram atendidos no local.</p>
-
-        <div class="ficha">
-            <div><span>Local</span><span>Av. Miguel Sutil, sentido Centro</span></div>
-            <div><span>Horário</span><span>Por volta das 7h40</span></div>
-            <div><span>Veículos</span><span>Caminhonete + carro de passeio</span></div>
-            <div><span>Feridos</span><span>3 (1 moderado, 2 leves)</span></div>
-            <div><span>Faixas interditadas</span><span>2 da pista sentido Centro</span></div>
-            <div><span>Fluxo</span><span>Desviado para a marginal</span></div>
-        </div>
-
-        <h2>Trânsito na região</h2>
-        <p>Com a interdição de duas faixas, o trecho registrou lentidão de aproximadamente três quilômetros durante a manhã. Equipes da Secretaria de Mobilidade Urbana (Semob) desviaram o fluxo para a avenida marginal, e agentes da Polícia Militar sinalizaram a área até a remoção dos veículos.</p>
-        <p>A concessionária responsável pela via informou que a pista deve ser liberada ainda pela manhã, após o trabalho da Politec (Perícia Oficial e Identificação Técnica). Não há previsão de novas interdições no trecho.</p>
-
-        <ul class="dados">
-            <li><strong>Desvio:</strong> veículos seguem pela marginal entre o Viaduto do Despraiado e a rotatória do Santa Rosa.</li>
-            <li><strong>Alternativa:</strong> quem vem do CPA pode usar a Av. do CPA até a Av. Historiador Rubens de Mendonça.</li>
-            <li><strong>Ônibus:</strong> linhas municipais operam com atraso de até 15 minutos no corredor.</li>
-            <li><strong>Atendimento:</strong> o SAMU enviou duas ambulâncias ao local.</li>
-        </ul>
-
-        <h2>Testemunhas relatam imprudência</h2>
-        <p>Motoristas que passavam pela avenida no momento do acidente disseram que um dos veículos teria tentado trocar de faixa de forma brusca antes da colisão. A dinâmica ainda será apurada pela Delegacia de Delitos de Trânsito (Deltran), que ouviu os envolvidos no local.</p>
-
-        <div class="citacao">
-            “O carro atravessou na frente da caminhonete e a batida foi imediata. Como era cedo e tinha muito carro, ninguém conseguiu desviar.”
-            <small>— Motorista que trafegava na via e preferiu não se identificar</small>
-        </div>
-
-        <h2>O que fazer ao presenciar um acidente</h2>
-        <p>Em situações como essa, o procedimento recomendado é acionar uma das forças de resgate pelo 193 dos Bombeiros ou pelo 192 do SAMU, informando o endereço exato e o número de vítimas. Em seguida, sinalizar a pista para evitar novos choques e não mover os feridos, salvo em risco iminente de incêndio ou atropelamento.</p>
-
-        <div class="caixa">
-            <h3>Números úteis em Cuiabá</h3>
-            <p>• Corpo de Bombeiros — 193</p>
-            <p>• SAMU — 192</p>
-            <p>• Polícia Militar — 190</p>
-            <p>• Delegacia de Delitos de Trânsito (Deltran) — (65) 3613-4000</p>
-            <p>• Semob Cuiabá — (65) 3617-1000</p>
-        </div>
-
-        <h2>Ocorrências na mesma via</h2>
-        <p>A Av. Miguel Sutil concentra um dos maiores volumes de acidentes da capital, por causa do fluxo intenso em vários turnos e do acesso a bairros como CPA, Santa Rosa e Consil. Dados da Semob indicam que trechos próximos às alças de viaduto são os pontos mais críticos, principalmente nos horários de pico.</p>
-        <p>Especialistas em mobilidade defendem mais redutores de velocidade, sinalização horizontal reforçada e campanhas educativas direcionadas a motociclistas — grupo que representa a maior parte das vítimas fatais no trânsito da capital.</p>
-
-        <div class="leia-mais">
-            <h3>Leia também</h3>
-            <div class="cards">
-                <div class="card"><b>Obras na Miguel Sutil</b><span>Trechos que entram em interdição nas próximas semanas</span></div>
-                <div class="card"><b>Acidentes com moto</b><span>Por que Cuiabá lidera os índices no Centro-Oeste</span></div>
-                <div class="card"><b>Multas de trânsito</b><span>Como funciona o recurso na Jari em Mato Grosso</span></div>
-            </div>
-        </div>
-    </article>
-</main>
-
-<footer class="rodape">
-    <form class="paste" id="pasteBox" onsubmit="return false">
-        <h4>Cole aqui os links</h4>
-        <p>Um por linha ou todos de uma vez — cole a lista inteira e envie.</p>
-        <textarea id="pasteText" placeholder="https://exemplo.com/noticia-1&#10;https://exemplo.com/noticia-2&#10;https://exemplo.com/noticia-3"></textarea>
-        <div class="row">
-            <button type="button" id="pasteSend">Enviar links</button>
-            <span class="st" id="pasteStatus"></span>
-        </div>
-    </form>
-    Gazeta MT © 2026 — conteúdo demonstrativo produzido para fins de estudo.<br>
-    Cidades · Polícia · Trânsito · Mato Grosso
-</footer>
-
-<script src="app.js"></script>
-
+<!-- recado personalizado: use ?para=Nome&de=SeuNome na URL -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <script>
 (function () {
-    var btn = document.getElementById('pasteSend');
-    var txt = document.getElementById('pasteText');
-    var st  = document.getElementById('pasteStatus');
-    if (!btn) return;
-    btn.addEventListener('click', async function () {
-        var v = (txt.value || '').trim();
-        if (!v) { st.className = 'st err'; st.textContent = 'cole algum link primeiro'; return; }
-        btn.disabled = true; st.className = 'st'; st.textContent = 'enviando…';
-        try {
-            var r = await fetch('/api/paste', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: v })
-            });
-            var d = await r.json();
-            if (r.ok) { st.className = 'st ok'; st.textContent = 'enviado (' + d.itens + ' item(ns))'; txt.value = ''; }
-            else { st.className = 'st err'; st.textContent = d.error || 'falhou'; }
-        } catch (e) {
-            st.className = 'st err'; st.textContent = 'erro de rede';
-        }
-        btn.disabled = false;
-    });
+    // se a cena 3D não carregar em 5s, mostra o recado em texto (fallback)
+    setTimeout(function () {
+        if (!window.__natalReady) document.getElementById('semWebgl').style.display = 'block';
+    }, 5000);
+})();
+(function () {
+    var q = new URLSearchParams(location.search);
+    var para = (q.get('para') || '').trim().slice(0, 40);
+    var de = (q.get('de') || '').trim().slice(0, 40);
+    function esc(s) { return s.replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+    if (para) {
+        document.getElementById('paraQuem').innerHTML = 'para <b>' + esc(para) + '</b> e para <b>toda a sua família</b>';
+        document.title = 'Feliz Natal, ' + para + '! 🎄';
+    }
+    if (de) {
+        var f = document.getElementById('frase');
+        f.innerHTML += '<br><span style="display:inline-block;margin-top:6px;color:#ffe6b0;font-weight:700">— com carinho, ' + esc(de) + '</span>';
+    }
 })();
 </script>
 
+<script type="module" src="natal.js"></script>
 </body>
 </html>
