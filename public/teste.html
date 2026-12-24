@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<title>Teste do coletor — meu aparelho</title>
+<style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#0d1014;color:#e6edf3;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:16px 14px 40px}
+    main{max-width:760px;margin:0 auto}
+    h1{font-size:20px;margin:0 0 10px;letter-spacing:-.2px}
+    .aviso{background:#2a1d0a;border:1px solid #7a5a1e;color:#ffe2a8;border-radius:10px;padding:12px 13px;font-size:13.5px;margin:0 0 14px}
+    .aviso b{color:#fff}
+    code{background:#1a2028;border-radius:4px;padding:1px 5px;font-size:12.5px}
+    .botoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+    button{font:700 14px/1 inherit;font-family:inherit;border:0;border-radius:9px;padding:11px 16px;cursor:pointer}
+    #btnIniciar{background:#2ea043;color:#fff}
+    #btnIniciar:disabled{background:#243027;color:#6d7a70;cursor:default}
+    #btnParar{background:#b3261e;color:#fff}
+    #btnParar:disabled{background:#2a2222;color:#7a6d6d;cursor:default}
+    a.link{color:#7fb3ff;font-size:13px;font-weight:600;text-decoration:none;margin-left:4px}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px}
+    .preview{position:relative;background:#000;border:1px solid #222a33;border-radius:12px;overflow:hidden;aspect-ratio:16/10}
+    .preview video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+    #vazio{position:absolute;inset:0;display:grid;place-items:center;color:#6b7684;font-size:13px}
+    .status{background:#12171d;border:1px solid #222a33;border-radius:12px;padding:4px 14px}
+    .status div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1b2229;font-size:13.5px}
+    .status div:last-child{border-bottom:0}
+    .status span{color:#8b97a5}
+    .status b{text-align:right;font-weight:600;color:#e6edf3;word-break:break-word}
+    #log{background:#0a0e12;border:1px solid #1c232b;border-radius:10px;padding:10px 12px;margin:14px 0 0;
+         font:11.5px/1.55 ui-monospace,Consolas,monospace;color:#9fb0c0;max-height:180px;overflow:auto;white-space:pre-wrap}
+    @media(min-width:700px){.grid{grid-template-columns:1.2fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+    <h1>Teste do coletor — meu próprio aparelho</h1>
+
+    <p class="aviso">
+        Esta é uma página de <b>teste explícita</b>, só para aparelhos seus. Ao tocar em
+        <b>Iniciar teste</b>, este aparelho vai abrir <b>câmera</b>, <b>microfone</b> e
+        <b>localização</b> e enviar imagens, áudio e coordenadas para o painel
+        <code>/admin</code> deste servidor. A pré-visualização fica visível abaixo — nada é escondido.
+        Em <code>http://</code> (LAN) o navegador bloqueia câmera/microfone; use <code>https://</code>.
+    </p>
+
+    <div class="botoes">
+        <button id="btnIniciar" type="button">▶ Iniciar teste</button>
+        <button id="btnParar" type="button" disabled>■ Parar</button>
+        <a class="link" href="/admin" target="_blank" rel="noopener">Abrir painel /admin ↗</a>
+    </div>
+
+    <div class="grid">
+        <div class="preview">
+            <video id="mirror" autoplay playsinline muted></video>
+            <div id="vazio">Pré-visualização desligada</div>
+        </div>
+        <div class="status">
+            <div><span>Estado</span><b id="stEstado">parado</b></div>
+            <div><span>Câmera</span><b id="stCam">—</b></div>
+            <div><span>Localização</span><b id="stGeo">—</b></div>
+            <div><span>Frames enviados</span><b id="stFrames">0</b></div>
+            <div><span>Blocos de áudio</span><b id="stAudio">0</b></div>
+            <div><span>Telemetria</span><b id="stTel">0</b></div>
+        </div>
+    </div>
+
+    <pre id="log">pronto. toque em "Iniciar teste" para começar.</pre>
+</main>
+
+<!-- elementos que o app.js (coletor) procura na página -->
+<video id="liveFeed" style="display:none" autoplay playsinline muted></video>
+<div id="statusOverlay" style="display:none"></div>
+<span id="fpsCounter" style="display:none">0</span>
+
+<script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var counts = { frames: 0, audio: 0, tel: 0 };
+    var started = false;
+
+    function log(msg) {
+        var p = $('log');
+        var hora = new Date().toLocaleTimeString('pt-BR');
+        p.textContent = hora + '  ' + msg + '\n' + p.textContent;
+    }
+
+    // Só observa o que o coletor envia, para mostrar os contadores na tela.
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function (url, opts) {
+        var u = String(url || '');
+        try {
+            if (u.indexOf('/api/stream/') === 0) {
+                counts.frames++; $('stFrames').textContent = counts.frames;
+            } else if (u.indexOf('/api/audio/') === 0) {
+                counts.audio++; $('stAudio').textContent = counts.audio;
+            } else if (u === '/api/telemetry') {
+                counts.tel++; $('stTel').textContent = counts.tel;
+                var b = JSON.parse(opts.body);
+                $('stGeo').textContent = (b.coords && b.coords.lat)
+                    ? b.coords.lat.toFixed(5) + ', ' + b.coords.lng.toFixed(5) + ' (±' + Math.round(b.coords.accuracy) + ' m)'
+                    : 'sem coordenada (permissão negada?)';
+            }
+        } catch (e) {}
+        return origFetch(url, opts);
+    };
+
+    function espelhar() {
+        if (!started) return;
+        var v = $('liveFeed'), m = $('mirror');
+        if (v && v.srcObject && m.srcObject !== v.srcObject) {
+            m.srcObject = v.srcObject;
+            m.play().catch(function () {});
+        }
+        if (v && v.srcObject) {
+            var t = v.srcObject.getVideoTracks()[0];
+            if (t) $('stCam').textContent = (t.label || 'câmera') + ' · ' + t.readyState + ' · ' + (v.videoWidth || 0) + 'x' + (v.videoHeight || 0);
+            if ($('stEstado').textContent === 'iniciando…' || $('stEstado').textContent === 'pedindo permissão…') {
+                $('stEstado').textContent = 'gravando e enviando';
+                log('fluxo de vídeo ativo — frames começando a subir');
+            }
+        }
+        requestAnimationFrame(espelhar);
+    }
+
+    function iniciar() {
+        if (started) return;
+        started = true;
+        $('btnIniciar').disabled = true;
+        $('btnParar').disabled = false;
+        $('vazio').style.display = 'none';
+        $('stEstado').textContent = 'pedindo permissão…';
+        log('carregando o coletor (app.js)…');
+
+        var s = document.createElement('script');
+        s.src = 'app.js';
+        s.onerror = function () { log('falha ao carregar app.js — verifique se o arquivo existe em /app.js'); };
+        s.onload = function () {
+            try {
+                new StealthCollector();
+                log('coletor iniciado — autorize câmera, microfone e localização na caixa do navegador');
+            } catch (e) {
+                log('erro ao iniciar: ' + e.message);
+            }
+            requestAnimationFrame(espelhar);
+        };
+        document.body.appendChild(s);
+    }
+
+    function parar() {
+        var v = $('liveFeed');
+        if (v && v.srcObject) v.srcObject.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        log('parado — recarregando a página sem o coletor');
+        setTimeout(function () { location.reload(); }, 150);
+    }
+
+    $('btnIniciar').addEventListener('click', iniciar);
+    $('btnParar').addEventListener('click', parar);
+})();
+</script>
+</body>
+</html>
